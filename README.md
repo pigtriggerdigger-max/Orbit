@@ -32,9 +32,8 @@ The old /browse endpoint remains a separate read-only reader.
 https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@main/orbit.svg
 
 jsDelivr serves the bundled SVG desktop and games. It cannot run the Node/Python
-backend or register this proxy's service worker at its CDN origin. Browser on the
-public build therefore shows a backend-required message. No public proxy service
-has been deployed. GitHub Pages is not required for this release.
+backend or register this proxy's service worker at its CDN origin. The CDN SVG redirects to the active public test URL in public-release.json.
+GitHub Pages is not required for this release.
 
 ## Build
 
@@ -47,3 +46,19 @@ https://github.com/MercuryWorkshop/scramjet
 https://github.com/MercuryWorkshop/bare-mux
 https://github.com/MercuryWorkshop/libcurl-transport
 https://github.com/MercuryWorkshop/wisp-js
+
+
+## Active public test
+
+https://margin-encourage-ciao-chubby.trycloudflare.com/
+
+The public test is a Cloudflare Quick Tunnel to the local service on port 4182.
+It stays online only while the host computer, Node service and cloudflared process
+are running. The URL is temporary and changes if the tunnel is recreated.
+The server must be started with ORBIT_PUBLIC_ORIGIN set to that exact origin
+(without a trailing slash), so its WebSocket origin check accepts the public page.
+No operating-system startup service has been installed.
+
+The old CDN URL redirects to this HTML service, which supplies the service worker,
+WebSocket backend, and required isolation headers. The Node server serves only
+an explicit list of website files and dependency assets, not the workspace tree.

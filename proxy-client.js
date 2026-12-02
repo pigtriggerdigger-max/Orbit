@@ -1,5 +1,6 @@
 (async()=>{
   const message=document.querySelector('#message');
+  const parentOrigin=new URL(location.href).searchParams.get('parent')||location.origin;
   try{
     const target=new URL(new URL(location.href).searchParams.get('url'));
     if(!['https:','http:'].includes(target.protocol)||target.username||target.password)throw Error('Enter a website address.');
@@ -10,12 +11,12 @@
     await navigator.serviceWorker.ready;
     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
     const mux=new BareMux.BareMuxConnection('/baremux/worker.js');
-    await mux.setTransport('/libcurl/index.mjs',[{websocket:'ws://'+location.host+'/wisp/'}]);
+    await mux.setTransport('/libcurl/index.mjs',[{websocket:(location.protocol==='https:'?'wss://':'ws://')+location.host+'/wisp/'}]);
     const page=proxy.createFrame();
     document.body.append(page.frame);
     page.frame.setAttribute('allow','autoplay; fullscreen; encrypted-media; gamepad');
     page.go(target.href);
     message.remove();
-    parent.postMessage({type:'orbit-browser-ready',url:target.href},'http://127.0.0.1:4180');
-  }catch(error){message.textContent='Browser connection failed: '+error.message;parent.postMessage({type:'orbit-browser-error',message:error.message},'http://127.0.0.1:4180');}
+    parent.postMessage({type:'orbit-browser-ready',url:target.href},parentOrigin);
+  }catch(error){message.textContent='Browser connection failed: '+error.message;parent.postMessage({type:'orbit-browser-error',message:error.message},parentOrigin);}
 })();

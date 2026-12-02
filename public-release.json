@@ -1,0 +1,5 @@
+{
+  "url": "https://margin-encourage-ciao-chubby.trycloudflare.com/",
+  "type": "temporary-test-tunnel",
+  "requires": "Host computer, orbit-server.mjs and cloudflared must remain running."
+}

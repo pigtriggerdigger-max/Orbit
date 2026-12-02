@@ -7,8 +7,9 @@ import {baremuxPath} from '@mercuryworkshop/bare-mux/node';
 import {server as wisp, logging} from '@mercuryworkshop/wisp-js/server';
 
 logging.set_level(logging.NONE);
-Object.assign(wisp.options, {allow_private_ips:false,allow_loopback_ips:false,allow_udp_streams:false,port_whitelist:[80,443],stream_limit_total:128});
+Object.assign(wisp.options, {allow_private_ips:false,allow_loopback_ips:false,allow_udp_streams:false,port_whitelist:[80,443],stream_limit_total:96});
 const root=resolve('.');
+const publicOrigin=process.env.ORBIT_PUBLIC_ORIGIN || '';
 const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.wasm':'application/wasm','.css':'text/css','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
   if(!['127.0.0.1:4182','localhost:4182'].includes(req.headers.host)){res.writeHead(403).end();return;}
@@ -23,8 +24,8 @@ const server=createServer(async(req,res)=>{
       if(path.startsWith(prefix)){folder=resolve(base);relative=path.slice(prefix.length);break;}
     }
     if(!folder){
-      if(!['/browser-view.html','/proxy-client.js','/proxy-sw.js'].includes(path)){res.writeHead(404).end('Not found');return;}
-      folder=root;relative=path.slice(1);
+      if(!['/','/index.html','/orbit.svg','/styles.css','/app.js','/browser.js','/game-bundles.js','/browser-view.html','/proxy-client.js','/proxy-sw.js'].includes(path)){res.writeHead(404).end('Not found');return;}
+      folder=root;relative=path==='/'?'index.html':path.slice(1);
     }
     const file=resolve(folder,relative);
     if(!file.startsWith(folder+sep)){res.writeHead(403).end();return;}
@@ -34,7 +35,7 @@ const server=createServer(async(req,res)=>{
   }catch{res.writeHead(404).end('Not found');}
 });
 server.on('upgrade',(req,socket,head)=>{
-  const origins=['http://127.0.0.1:4182','http://localhost:4182'];
+  const origins=['http://127.0.0.1:4182','http://localhost:4182',publicOrigin].filter(Boolean);
   if(req.url!='/wisp/'||!origins.includes(req.headers.origin)){socket.destroy();return;}
   wisp.routeRequest(req,socket,head);
 });

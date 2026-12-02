@@ -31,7 +31,7 @@
   }
 
   function isLocalRelay() {
-    return ['127.0.0.1', 'localhost'].includes(location.hostname) && location.port === '4180';
+    return (['127.0.0.1', 'localhost'].includes(location.hostname) && ['4180','4182'].includes(location.port)) || (location.protocol === 'https:' && location.hostname.endsWith('.trycloudflare.com'));
   }
 
   function normalizeAddress(value) {
@@ -136,7 +136,8 @@
     setTabLabel(url.href);
     frame.removeAttribute('sandbox');
     frame.setAttribute('allow','cross-origin-isolated; fullscreen; autoplay; encrypted-media');
-    frame.src = `http://127.0.0.1:4182/browser-view.html?url=${encodeURIComponent(url.href)}`;
+    const browserOrigin=location.port==='4180'?'http://127.0.0.1:4182':location.origin;
+    frame.src = `${browserOrigin}/browser-view.html?url=${encodeURIComponent(url.href)}&parent=${encodeURIComponent(location.origin)}`;
     q('#browser-status').textContent = `Opening ${url.hostname}…`;
     updateNavigation();
     rememberTab();
@@ -264,7 +265,7 @@
     q('#browser-status').textContent = 'Bookmark saved on this device.';
   };
   window.addEventListener('message', event => {
-    if(event.origin !== 'http://127.0.0.1:4182' || event.source !== frame.contentWindow) return;
+    if(!['http://127.0.0.1:4182',location.origin].includes(event.origin) || event.source !== frame.contentWindow) return;
     if(event.data?.type === 'orbit-browser-ready') q('#browser-status').textContent = 'Connected · '+new URL(event.data.url).hostname;
     if(event.data?.type === 'orbit-browser-error') q('#browser-status').textContent = 'Connection failed: '+event.data.message;
   });
