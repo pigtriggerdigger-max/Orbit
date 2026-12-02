@@ -29,11 +29,11 @@ The old /browse endpoint remains a separate read-only reader.
 
 ## Public release
 
-https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@main/orbit.svg
+https://margin-encourage-ciao-chubby.trycloudflare.com/
 
-jsDelivr serves the bundled SVG desktop and games. It cannot run the Node/Python
-backend or register this proxy's service worker at its CDN origin. The CDN SVG redirects to the active public test URL in public-release.json.
-GitHub Pages is not required for this release.
+Cloudflare is the primary public entry point. The origin serves the interface,
+games, browser assets and proxy backend. jsDelivr is no longer a runtime dependency.
+The old CDN link remains a legacy redirect for existing bookmarks.
 
 ## Build
 

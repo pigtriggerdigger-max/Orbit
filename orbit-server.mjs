@@ -10,7 +10,7 @@ logging.set_level(logging.NONE);
 Object.assign(wisp.options, {allow_private_ips:false,allow_loopback_ips:false,allow_udp_streams:false,port_whitelist:[80,443],stream_limit_total:96});
 const root=resolve('.');
 const publicOrigin=process.env.ORBIT_PUBLIC_ORIGIN || '';
-const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.wasm':'application/wasm','.css':'text/css','.svg':'image/svg+xml'};
+const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.wasm':'application/wasm','.css':'text/css','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json','.ogg':'audio/ogg','.mp3':'audio/mpeg','.woff':'font/woff','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
   if(!['127.0.0.1:4182','localhost:4182'].includes(req.headers.host)){res.writeHead(403).end();return;}
   res.setHeader('Cross-Origin-Opener-Policy','same-origin');
@@ -22,6 +22,10 @@ const server=createServer(async(req,res)=>{
     let folder,relative;
     for(const [prefix,base] of [['/scram/',scramjetPath],['/libcurl/',libcurlPath],['/baremux/',baremuxPath]]){
       if(path.startsWith(prefix)){folder=resolve(base);relative=path.slice(prefix.length);break;}
+    }
+    if(!folder && path.startsWith('/games/aetherbound/')){
+      folder=resolve(root,'games/aetherbound');relative=path.slice('/games/aetherbound/'.length);
+      if(!['.html','.js','.css','.jpg','.png','.webp','.json','.ogg','.mp3','.woff','.woff2'].includes(extname(relative))){res.writeHead(404).end('Not found');return;}
     }
     if(!folder){
       if(!['/','/index.html','/orbit.svg','/styles.css','/app.js','/browser.js','/game-bundles.js','/browser-view.html','/proxy-client.js','/proxy-sw.js'].includes(path)){res.writeHead(404).end('Not found');return;}

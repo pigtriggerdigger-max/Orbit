@@ -162,6 +162,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:self.send(502,'<main data-preview-error="true"><h1>Page unavailable</h1><p>'+html.escape(str(exc))+'</p><p>Try another HTTPS address or Reload.</p></main>',proxy=True)
             return
         files={'/':'index.html','/index.html':'index.html','/orbit.svg':'orbit.svg','/app.js':'app.js','/browser.js':'browser.js','/styles.css':'styles.css','/game-bundles.js':'game-bundles.js'}
+        if u.path.startswith('/games/aetherbound/'):
+            import mimetypes
+            game_root = (ROOT / 'games' / 'aetherbound').resolve()
+            target = (ROOT / u.path.lstrip('/')).resolve()
+            if game_root not in target.parents or not target.is_file():
+                self.send(404,'Not found.');return
+            self.send(200,target.read_bytes(),mimetypes.guess_type(str(target))[0] or 'application/octet-stream');return
         if u.path not in files:self.send(404,'Not found.');return
         name=files[u.path]
         mime='application/javascript' if name.endswith('.js') else 'text/css' if name.endswith('.css') else 'image/svg+xml' if name.endswith('.svg') else 'text/html'
