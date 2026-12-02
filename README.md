@@ -18,12 +18,19 @@ python -m http.server 4173
 
 Aetherbound's playable build has not been added yet; the current library entry is catalog-only.
 
-## CDN URL
+## Hosted site
 
-Once this repository is public and has a release tag, the site entry can be served as:
+The website is published with GitHub Pages at:
 
 ```text
-https://cdn.jsdelivr.net/gh/<owner>/<repository>@<tag>/index.html
+https://pigtriggerdigger-max.github.io/Orbit/
 ```
 
-jsDelivr serves files from the public GitHub repository; it does not host the project by direct upload.
+The page loads its CSS and JavaScript from jsDelivr:
+
+```text
+https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@v1.0.0/styles.css
+https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@v1.0.0/app.js
+```
+
+jsDelivr serves these static assets from the public GitHub repository. It returns `.html` files as plain text, so GitHub Pages serves the actual website page.
