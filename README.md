@@ -1,36 +1,49 @@
 # Orbit
 
-Orbit is a small, static games library. It currently includes the Orbit home and library interface, with Aetherbound listed as its first game.
+Orbit is a dark desktop-style game hub with an animated solar-system wallpaper,
+window controls, a hideable dock, browser tabs, and three bundled games:
+Aetherbound, 2048, and Hextris. See games/THIRD-PARTY.md for game licenses.
 
-## Run locally
+## Local build
 
-From this folder, start any static file server and open its local address. For example:
+Install Node.js and Python, then run:
 
 ```powershell
-python -m http.server 4173
+npm ci --ignore-scripts
+npm start
 ```
 
-## Add a game
+Open http://127.0.0.1:4180/ (the HTML build). The launcher starts the desktop
+on port 4180 and the separate browser service on port 4182. Both bind to loopback.
 
-1. Put the game's web build in `games/<game-name>/`, with an `index.html` entry point.
-2. Add a matching library entry in `index.html` and point its launch link to `./games/<game-name>/`.
-3. Keep file links relative so the site works from a repository subpath and a jsDelivr URL.
+Browser uses Mercury Workshop Scramjet 1.1.0, bare-mux, libcurl transport, and Wisp.
+It supports rewritten scripts, forms, cookies, web storage, and WebSockets. Site
+compatibility varies. TikTok's login screen and ChatGPT's unsigned home screen
+were observed locally; completed logins, CAPTCHA, DRM and streaming are unverified.
+The browser still renders through the computer's browser engine and uses this
+computer's internet connection. It does not add remote-network privacy.
 
-Aetherbound's playable build has not been added yet; the current library entry is catalog-only.
+The browser service checks WebSocket origins, rejects private and loopback
+addresses, disables UDP, restricts ports to 80 and 443, and limits streams.
+The old /browse endpoint remains a separate read-only reader.
 
-## Hosted site
+## Public release
 
-The website is published with GitHub Pages at:
+https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@main/orbit.svg
 
-```text
-https://pigtriggerdigger-max.github.io/Orbit/
-```
+jsDelivr serves the bundled SVG desktop and games. It cannot run the Node/Python
+backend or register this proxy's service worker at its CDN origin. Browser on the
+public build therefore shows a backend-required message. No public proxy service
+has been deployed. GitHub Pages is not required for this release.
 
-The page loads its CSS and JavaScript from jsDelivr:
+## Build
 
-```text
-https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@v1.0.0/styles.css
-https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@v1.0.0/app.js
-```
+Run python build-games.py then python build-svg.py. Keep complete source and
+license files with any bundled games. The current additional-game catalog is in
+app.js and its bundle list is in build-games.py.
 
-jsDelivr serves these static assets from the public GitHub repository. It returns `.html` files as plain text, so GitHub Pages serves the actual website page.
+Proxy dependency sources and licenses are included in the pinned npm packages:
+https://github.com/MercuryWorkshop/scramjet
+https://github.com/MercuryWorkshop/bare-mux
+https://github.com/MercuryWorkshop/libcurl-transport
+https://github.com/MercuryWorkshop/wisp-js
