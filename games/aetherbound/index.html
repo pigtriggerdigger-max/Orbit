@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#18272a" />
+    <meta
+      name="description"
+      content="A two-player elemental platform puzzle through a forgotten aqueduct."
+    />
+    <title>Aetherbound — The Sunken Aqueduct</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-DUiEJ120.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-VRwsZ2GN.css">
+  </head>
+  <body>
+    <main class="game-app" id="game-app">
+      <div class="world" id="game-world" aria-label="Aetherbound game canvas">
+        <div id="game" aria-label="Two-player platform puzzle game"></div>
+        <div class="world-vignette" aria-hidden="true"></div>
+      </div>
+
+      <header class="hud" id="hud" aria-label="Game status">
+        <div class="hud-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span>
+          </div>
+          <div>
+            <div class="brand-name">Aetherbound</div>
+            <div class="brand-chapter" id="chapter-label">The Lower Reservoir</div>
+          </div>
+        </div>
+        <div class="hud-objective">
+          <span class="objective-orbit" aria-hidden="true"></span>
+          <div>
+            <small id="stage-kicker">THE FIRST TRIAL</small
+            ><strong id="objective-text">Find both matching shards</strong>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button
+            class="icon-button"
+            data-action="restart"
+            aria-label="Restart this trial"
+            title="Restart (R)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20 7v5h-5M4.8 16.5A8 8 0 0 0 19 12a7.8 7.8 0 0 0-1.2-4M4 17v-5h5M5 12a7.8 7.8 0 0 1 1.2-4A8 8 0 0 1 18 7.5"
+              />
+            </svg>
+          </button>
+          <button
+            class="icon-button"
+            data-action="pause"
+            aria-label="Pause"
+            title="Pause (P)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14M16 5v14" />
+            </svg>
+          </button>
+          <button
+            class="icon-button"
+            data-action="fullscreen"
+            aria-label="Toggle full screen"
+            title="Full screen (F)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="shard-status" id="shard-status" aria-live="polite">
+        <div class="shard-pill fire-pill" id="fire-shard">
+          <span class="shard-icon">✦</span><span class="shard-name">Fire</span
+          ><span class="shard-state">Shard missing</span>
+        </div>
+        <div class="shard-pill water-pill" id="water-shard">
+          <span class="shard-icon">✧</span><span class="shard-name">Water</span
+          ><span class="shard-state">Shard missing</span>
+        </div>
+      </div>
+
+      <div class="bottom-hint" id="bottom-hint">
+        <span class="hint-copy"><strong>Ember</strong> A / D move · W jump · S strike · E dodge <i>·</i> <strong>Tide</strong> ← / → move · ↑ jump · ↓ strike · / dodge</span>
+      </div>
+
+      <div class="touch-controls" aria-label="Touch controls">
+        <div class="touch-player touch-fire">
+          <span class="touch-label">FIRE</span>
+          <div class="touch-row">
+            <button data-touch="a" aria-label="Fire move left">←</button
+            ><button data-touch="d" aria-label="Fire move right">→</button
+            ><button data-touch="w" aria-label="Fire jump">↑</button><button data-touch="s" aria-label="Fire attack">Strike</button><button data-touch="e" aria-label="Fire dodge">Dodge</button>
+          </div>
+        </div>
+        <div class="touch-player touch-water">
+          <span class="touch-label">WATER</span>
+          <div class="touch-row">
+            <button data-touch="arrowleft" aria-label="Water move left">
+              ←</button
+            ><button data-touch="arrowright" aria-label="Water move right">
+              →</button
+            ><button data-touch="arrowup" aria-label="Water jump">↑</button><button data-touch="arrowdown" aria-label="Water attack">Strike</button><button data-touch="/" aria-label="Water dodge">Dodge</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <section
+        class="screen-layer is-visible"
+        id="screen-layer"
+        aria-label="Game menus"
+      >
+        <div class="screen-card" id="screen-card"></div>
+      </section>
+      <div class="rotate-note" id="rotate-note">
+        <span class="rotate-icon">↻</span
+        ><strong>Turn your device sideways</strong
+        ><small>This adventure plays best in landscape.</small>
+      </div>
+    </main>
+  </body>
+</html>
