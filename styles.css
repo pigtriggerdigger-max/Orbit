@@ -79,3 +79,6 @@
 .home-screen:has(.window:not([hidden])) .solar-system,.home-screen:has(.window:not([hidden])) .starfield,.home-screen:has(.window:not([hidden])) .desktop-welcome,.home-screen:has(.window:not([hidden])) .desktop-caption{visibility:hidden}
 .menubar{z-index:1000}
 .dock{z-index:1000}
+
+.window:fullscreen{position:fixed;inset:0!important;width:100vw!important;height:100vh!important;border:0;border-radius:0;background:#171c28;box-shadow:none}
+.window:fullscreen::backdrop{background:#171c28}
