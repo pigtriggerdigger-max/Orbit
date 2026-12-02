@@ -82,3 +82,5 @@
 
 .window:fullscreen{position:fixed;inset:0!important;width:100vw!important;height:100vh!important;border:0;border-radius:0;background:#171c28;box-shadow:none}
 .window:fullscreen::backdrop{background:#171c28}
+
+.settings-window{max-height:calc(100vh - 170px);overflow:auto}.settings-window .titlebar{position:sticky;top:0;z-index:2}#exit-form{border-top:1px solid var(--line);margin-top:24px}#exit-form .muted{font-size:12px}#exit-note,#save-note{font-size:12px;color:#b6c5e5}
