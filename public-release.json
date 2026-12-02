@@ -1,7 +1,8 @@
 {
-  "url": "https://margin-encourage-ciao-chubby.trycloudflare.com/",
-  "type": "temporary-test-tunnel",
-  "requires": "Host computer, orbit-server.mjs and cloudflared must remain running.",
-  "provider": "cloudflare",
-  "primary": true
+  "url": "https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@main/orbit.svg",
+  "provider": "jsdelivr",
+  "primary": true,
+  "browserService": "https://margin-encourage-ciao-chubby.trycloudflare.com/",
+  "browserServiceType": "temporary-test-tunnel",
+  "requires": "Proxy requires the host computer, orbit-server.mjs and cloudflared to remain running."
 }

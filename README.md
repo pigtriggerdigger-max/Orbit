@@ -29,11 +29,18 @@ The old /browse endpoint remains a separate read-only reader.
 
 ## Public release
 
+https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@main/orbit.svg
+
+jsDelivr is the primary interface again. It serves the desktop and bundled games.
+Browser's Go button opens the separately hosted Cloudflare proxy in a new tab.
+This is needed because jsDelivr cannot run the backend or provide its required
+service-worker and isolation headers. The app does not automatically redirect.
+
+The proxy service remains at:
 https://margin-encourage-ciao-chubby.trycloudflare.com/
 
-Cloudflare is the primary public entry point. The origin serves the interface,
-games, browser assets and proxy backend. jsDelivr is no longer a runtime dependency.
-The old CDN link remains a legacy redirect for existing bookmarks.
+Device and network filtering still applies to the proxy. The deployment does not
+conceal or rename proxy components to bypass classification.
 
 ## Build
 
@@ -59,6 +66,6 @@ The server must be started with ORBIT_PUBLIC_ORIGIN set to that exact origin
 (without a trailing slash), so its WebSocket origin check accepts the public page.
 No operating-system startup service has been installed.
 
-The old CDN URL redirects to this HTML service, which supplies the service worker,
+The Cloudflare HTML service supplies the service worker,
 WebSocket backend, and required isolation headers. The Node server serves only
 an explicit list of website files and dependency assets, not the workspace tree.

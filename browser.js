@@ -122,7 +122,26 @@
     if (!isLocalRelay()) {
       q('#browser-start').hidden = false;
       frame.hidden = true;
-      q('#browser-status').textContent = 'Browser needs a hosted backend. Test it in the local build at http://127.0.0.1:4180/.';
+      if (typeof ORBIT_BROWSER_SERVICE === 'undefined' || !ORBIT_BROWSER_SERVICE) {
+        q('#browser-status').textContent = 'No browser backend is configured for this build.';
+        return;
+      }
+      const service = new URL('browser-view.html', ORBIT_BROWSER_SERVICE);
+      service.searchParams.set('url', url.href);
+      window.open(service.href, '_blank', 'noopener,noreferrer');
+      q('#browser-status').textContent = 'Opened the proxy in a separate tab. Device and network filtering still applies.';
+      const start = q('#browser-start');
+      start.replaceChildren();
+      const title = create('h1');
+      title.textContent = 'Browser opens separately';
+      const explanation = create('p');
+      explanation.textContent = 'The proxy needs its own server and browser headers. If the new tab did not open, use the link below.';
+      const link = create('a');
+      link.href = service.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Open proxy browser';
+      start.append(title, explanation, link);
       return;
     }
     if (add) {
