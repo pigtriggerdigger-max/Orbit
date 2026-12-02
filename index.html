@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d18" />
+    <meta name="description" content="Orbit — a little break, well spent." />
+    <title>Orbit — Welcome</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="home-screen" aria-label="Orbit home">
+      <div class="starfield" aria-hidden="true"></div>
+      <div class="solar-system" aria-hidden="true">
+        <div class="solar-sun"><i></i><i></i><i></i></div>
+        <div class="orbit orbit-mercury"><div class="planet-track"><i class="planet mercury"><span class="planet-glint"></span></i></div></div>
+        <div class="orbit orbit-venus"><div class="planet-track"><i class="planet venus"><span class="planet-glint"></span></i></div></div>
+        <div class="orbit orbit-earth"><div class="planet-track"><i class="planet earth"><span class="planet-glint"></span></i></div></div>
+        <div class="orbit orbit-mars"><div class="planet-track"><i class="planet mars"><span class="planet-glint"></span></i></div></div>
+        <div class="belt asteroid-belt"><div class="debris-track">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div></div>
+        <div class="orbit orbit-jupiter"><div class="planet-track"><i class="planet jupiter"><span class="planet-glint"></span></i></div></div>
+        <div class="orbit orbit-saturn"><div class="planet-track"><i class="planet saturn"><span class="planet-glint"></span></i></div></div>
+        <div class="orbit orbit-uranus"><div class="planet-track"><i class="planet uranus"><span class="planet-glint"></span></i></div></div>
+        <div class="orbit orbit-neptune"><div class="planet-track"><i class="planet neptune"><span class="planet-glint"></span></i></div></div>
+        <div class="belt kuiper-belt"><div class="debris-track">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div></div>
+      </div>
+      <header class="home-header"><a class="home-brand" id="home-logo" href="#home-view">orbit</a><span class="home-rule"></span><span class="home-edition">A SMALL PLACE TO PLAY</span><nav class="home-nav" aria-label="Main navigation"><button class="nav-tab active" data-view="home">Home</button><button class="nav-tab" data-view="games">Games</button></nav></header>
+      <section class="home-center" id="home-view" aria-label="Orbit introduction">
+        <p class="home-kicker">TAKE A MOMENT</p>
+        <h1>Orbit</h1>
+        <p class="home-tagline" id="home-tagline">Welcome Back {user}</p>
+      </section>
+      <section class="home-clock" aria-label="Local clock">
+        <p class="clock-kicker">LOCAL TIME</p>
+        <time class="clock-display" id="local-clock">--:--</time>
+        <p class="clock-date" id="local-date"></p>
+      </section>
+      <section class="games-view" id="games-view" aria-labelledby="games-title" hidden>
+        <div class="games-heading-row">
+          <div><p class="home-kicker">LIBRARY</p><h2 id="games-title">Your games</h2><p class="games-description" id="games-count">1 game</p></div>
+          <label class="games-search"><span>Search</span><input id="games-search-input" type="search" placeholder="Search your library" /></label>
+        </div>
+        <div class="library-shell">
+          <nav class="library-rail" aria-label="Library filters">
+            <p class="rail-label">Browse</p>
+            <button class="library-filter active" data-library="all">All games <span>1</span></button>
+            <button class="library-filter" data-library="installed">Installed</button>
+            <button class="library-filter" data-library="favorites">Favorites</button>
+          </nav>
+          <div class="library-main">
+            <div class="library-toolbar"><span id="library-heading">All games</span></div>
+            <div class="game-list" id="game-list">
+              <article class="game-entry" data-name="aetherbound" data-installed="false" data-favorite="false">
+                <div class="game-mark" aria-hidden="true">A</div>
+                <div class="game-entry-copy"><p class="game-entry-label">FIRST GAME</p><h3>Aetherbound</h3></div>
+                <span class="game-entry-status">Added to library</span>
+              </article>
+            </div>
+            <div class="games-empty" id="games-empty" hidden><h3>No games found</h3><p>Try another search or browse all games.</p></div>
+          </div>
+        </div>
+      </section>
+      <footer class="home-footer"><span>ORBIT</span><span>MADE FOR THE IN BETWEEN</span><span>© 2026</span></footer>
+    </main>
+
+    <div class="modal-backdrop" id="welcome-modal" hidden>
+      <section class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="page-title">
+        <div class="modal-topline"><span class="modal-brand">orbit</span><span class="modal-step">A QUICK INTRODUCTION</span></div>
+        <div class="modal-content">
+          <section class="welcome-panel" id="setup-panel">
+            <h2 id="page-title">Welcome to<br /><em>Orbit.</em></h2>
+            <p class="intro">A couple of quick things before you head in.</p>
+            <form id="welcome-form">
+              <label class="field-label" for="user-name">Your name</label>
+              <input id="user-name" name="name" type="text" placeholder="What should we call you?" autocomplete="given-name" maxlength="40" required />
+
+              <label class="field-label source-label" for="discovery-source">Where did you find us?</label>
+              <select id="discovery-source" name="source" required>
+                <option value="" selected disabled>Select one</option>
+                <option value="A friend">A friend</option>
+                <option value="A search engine">A search engine</option>
+                <option value="Social media">Social media</option>
+                <option value="Somewhere else">Somewhere else</option>
+              </select>
+              <button class="continue-button" type="submit">Continue</button>
+            </form>
+            <p class="quiet-note">Just for this prototype. No account needed.</p>
+          </section>
+
+          <section class="welcome-panel welcome-state" id="welcome-panel" aria-labelledby="welcome-title" hidden>
+            <p class="success-kicker">YOU’RE IN THE RIGHT PLACE</p>
+            <h2 id="welcome-title" tabindex="-1">Welcome,<br /><em id="welcome-name">there</em></h2>
+            <p class="intro">Glad you found us. You’re all set.</p>
+            <button class="continue-button" id="done-button" type="button">Okay</button>
+            <button class="text-button" id="edit-details" type="button">Edit your details</button>
+          </section>
+        </div>
+        <div class="modal-foot"><span>ORBIT</span><span>NO ACCOUNT NEEDED</span></div>
+      </section>
+    </div>
+  </body>
+</html>
