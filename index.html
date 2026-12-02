@@ -1,16 +1,5 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080d18" />
-    <meta name="description" content="Orbit — a little break, well spent." />
-    <title>Orbit — Welcome</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@v1.0.0/styles.css" />
-    <script src="https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@v1.0.0/app.js" defer></script>
-  </head>
-  <body>
-    <main class="home-screen" aria-label="Orbit home">
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#10131c"/><title>Orbit</title><link rel="stylesheet" href="./styles.css"/><script src="./app.js" defer="defer"></script></head><body><main id="desktop" class="home-screen">
+<header class="menubar"><button class="wordmark" data-home="true" aria-label="Orbit home">orbit<span class="brand-dot"></span></button><span class="menu-context" id="context">Desktop</span><div class="menu-right"><button id="fullscreen">Full screen</button><time id="bar-clock"></time><button class="avatar" data-open="settings" aria-label="Open profile settings">O</button></div></header>
       <div class="starfield" aria-hidden="true"></div>
       <div class="solar-system" aria-hidden="true">
         <div class="solar-sun"><i></i><i></i><i></i></div>
@@ -29,79 +18,15 @@
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div></div>
       </div>
-      <header class="home-header"><a class="home-brand" id="home-logo" href="#home-view">orbit</a><span class="home-rule"></span><span class="home-edition">A SMALL PLACE TO PLAY</span><nav class="home-nav" aria-label="Main navigation"><button class="nav-tab active" data-view="home">Home</button><button class="nav-tab" data-view="games">Games</button></nav></header>
-      <section class="home-center" id="home-view" aria-label="Orbit introduction">
-        <p class="home-kicker">TAKE A MOMENT</p>
-        <h1>Orbit</h1>
-        <p class="home-tagline" id="home-tagline">Welcome Back {user}</p>
-      </section>
-      <section class="home-clock" aria-label="Local clock">
-        <p class="clock-kicker">LOCAL TIME</p>
-        <time class="clock-display" id="local-clock">--:--</time>
-        <p class="clock-date" id="local-date"></p>
-      </section>
-      <section class="games-view" id="games-view" aria-labelledby="games-title" hidden>
-        <div class="games-heading-row">
-          <div><p class="home-kicker">LIBRARY</p><h2 id="games-title">Your games</h2><p class="games-description" id="games-count">1 game</p></div>
-          <label class="games-search"><span>Search</span><input id="games-search-input" type="search" placeholder="Search your library" /></label>
-        </div>
-        <div class="library-shell">
-          <nav class="library-rail" aria-label="Library filters">
-            <p class="rail-label">Browse</p>
-            <button class="library-filter active" data-library="all">All games <span>1</span></button>
-            <button class="library-filter" data-library="installed">Installed</button>
-            <button class="library-filter" data-library="favorites">Favorites</button>
-          </nav>
-          <div class="library-main">
-            <div class="library-toolbar"><span id="library-heading">All games</span></div>
-            <div class="game-list" id="game-list">
-              <article class="game-entry" data-name="aetherbound" data-installed="false" data-favorite="false">
-                <div class="game-mark" aria-hidden="true">A</div>
-                <div class="game-entry-copy"><p class="game-entry-label">FIRST GAME</p><h3>Aetherbound</h3></div>
-                <span class="game-entry-status">Added to library</span>
-              </article>
-            </div>
-            <div class="games-empty" id="games-empty" hidden><h3>No games found</h3><p>Try another search or browse all games.</p></div>
-          </div>
-        </div>
-      </section>
-      <footer class="home-footer"><span>ORBIT</span><span>MADE FOR THE IN BETWEEN</span><span>© 2026</span></footer>
-    </main>
 
-    <div class="modal-backdrop" id="welcome-modal" hidden>
-      <section class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="page-title">
-        <div class="modal-topline"><span class="modal-brand">orbit</span><span class="modal-step">A QUICK INTRODUCTION</span></div>
-        <div class="modal-content">
-          <section class="welcome-panel" id="setup-panel">
-            <h2 id="page-title">Welcome to<br /><em>Orbit.</em></h2>
-            <p class="intro">A couple of quick things before you head in.</p>
-            <form id="welcome-form">
-              <label class="field-label" for="user-name">Your name</label>
-              <input id="user-name" name="name" type="text" placeholder="What should we call you?" autocomplete="given-name" maxlength="40" required />
-
-              <label class="field-label source-label" for="discovery-source">Where did you find us?</label>
-              <select id="discovery-source" name="source" required>
-                <option value="" selected disabled>Select one</option>
-                <option value="A friend">A friend</option>
-                <option value="A search engine">A search engine</option>
-                <option value="Social media">Social media</option>
-                <option value="Somewhere else">Somewhere else</option>
-              </select>
-              <button class="continue-button" type="submit">Continue</button>
-            </form>
-            <p class="quiet-note">Just for this prototype. No account needed.</p>
-          </section>
-
-          <section class="welcome-panel welcome-state" id="welcome-panel" aria-labelledby="welcome-title" hidden>
-            <p class="success-kicker">YOU’RE IN THE RIGHT PLACE</p>
-            <h2 id="welcome-title" tabindex="-1">Welcome,<br /><em id="welcome-name">there</em></h2>
-            <p class="intro">Glad you found us. You’re all set.</p>
-            <button class="continue-button" id="done-button" type="button">Okay</button>
-            <button class="text-button" id="edit-details" type="button">Edit your details</button>
-          </section>
-        </div>
-        <div class="modal-foot"><span>ORBIT</span><span>NO ACCOUNT NEEDED</span></div>
-      </section>
-    </div>
-  </body>
-</html>
+<section class="desktop-welcome"><p id="greeting">Welcome back</p><time id="clock"></time><p id="date"></p></section>
+<div class="desktop-caption"><span>Solar system</span><span>Your space to switch off.</span></div>
+<section class="window library-window" id="library" aria-label="Game library" hidden="hidden">
+<header class="titlebar"><span>Library</span><div class="window-actions"><button data-minimize="library" aria-label="Minimize library">−</button><button data-maximize="library" aria-label="Maximize library">□</button><button data-close="library" aria-label="Close library">×</button></div></header>
+<div class="library-body"><aside><h2>Your library</h2><label class="search-label" for="search">Find a game</label><input id="search" type="search" placeholder="Search library"/><nav class="filters" aria-label="Library filters"><button data-filter="all" class="selected">All games <span>1</span></button><button data-filter="favorites">Favorites <span id="favorite-count">0</span></button><button data-filter="recent">Recently played</button></nav><div class="sidebar-bottom"><span>Orbit library</span><small>One game. More to come.</small></div></aside>
+<div class="library-content"><div class="library-top"><h1 id="library-title">All games</h1><span>1 title</span></div><div id="game-detail"><div class="game-cover"><span class="cover-edition">Orbit presents</span><div><span class="cover-name">AETHER<br/>BOUND</span><span class="cover-line"></span></div><span class="cover-caption">The first game on Orbit.</span></div><div class="game-info"><div><h2>Aetherbound</h2><p id="game-status">Game files not connected yet</p></div><button id="favorite" class="quiet-button" aria-pressed="false">Add to favorites</button></div><div class="game-launch"><button id="play" class="primary" disabled="disabled">Play Aetherbound</button><span id="launch-note">Connect the playable build to enable launch.</span></div></div><div class="empty" id="empty" hidden="hidden"><h2 id="empty-title">No games found</h2><p id="empty-copy">Try a different name.</p></div></div></div>
+</section>
+<section class="window settings-window" id="settings" aria-label="Settings" hidden="hidden"><header class="titlebar"><span>Settings</span><div class="window-actions"><button data-minimize="settings" aria-label="Minimize settings">−</button><button data-close="settings" aria-label="Close settings">×</button></div></header><div class="settings-content"><h1>Make yourself at home.</h1><p class="muted">Your preferences stay on this device.</p><form id="profile-form"><label for="name">What should we call you?</label><div class="input-row"><input id="name" maxlength="40" placeholder="Your name"/><button class="quiet-button" type="submit">Save</button></div><p id="save-note" role="status"></p></form><label class="setting-row" for="motion"><span>Animated wallpaper<small>Let the solar system move.</small></span><input id="motion" type="checkbox" checked="checked"/></label><label class="setting-row" for="clock-format"><span>24-hour clock<small>Use 00:00 instead of AM and PM.</small></span><input id="clock-format" type="checkbox"/></label><div class="settings-about"><strong>Orbit</strong><span>A small place to play.</span></div></div></section>
+<section class="window player-window" id="player" aria-label="Aetherbound player" hidden="hidden"><header class="titlebar"><span>Aetherbound</span><div class="window-actions"><button data-minimize="player" aria-label="Minimize game">−</button><button data-maximize="player" aria-label="Maximize game">□</button><button data-close="player" aria-label="Close game">×</button></div></header><div id="player-body"></div></section>
+<nav class="dock" aria-label="Desktop apps"><button data-home="true" class="dock-home" aria-label="Show desktop"><span class="dock-glyph">o</span><span>Desktop</span></button><span class="dock-divider"></span><button data-open="library"><span class="dock-glyph library-glyph">▤</span><span>Library</span><i id="library-indicator"></i></button><button data-open="settings"><span class="dock-glyph settings-glyph">☷</span><span>Settings</span><i id="settings-indicator"></i></button><button id="resume" data-open="player" hidden="hidden"><span class="dock-glyph">A</span><span>Aetherbound</span></button></nav>
+<div id="notice" role="status" hidden="hidden"></div></main></body></html>

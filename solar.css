@@ -1,0 +1,70 @@
+.starfield { position: absolute; inset: 0; opacity: .76; background-repeat: no-repeat; background-image:
+  radial-gradient(circle at 4% 13%, rgba(224,235,255,.9) 0 .7px, transparent 1.4px),
+  radial-gradient(circle at 9% 48%, rgba(181,204,241,.8) 0 .8px, transparent 1.5px),
+  radial-gradient(circle at 14% 79%, rgba(220,229,248,.7) 0 .6px, transparent 1.3px),
+  radial-gradient(circle at 19% 31%, rgba(197,217,250,.8) 0 .7px, transparent 1.4px),
+  radial-gradient(circle at 24% 67%, rgba(237,241,255,.9) 0 .8px, transparent 1.6px),
+  radial-gradient(circle at 30% 18%, rgba(186,207,244,.75) 0 .6px, transparent 1.3px),
+  radial-gradient(circle at 36% 83%, rgba(232,238,255,.8) 0 .7px, transparent 1.5px),
+  radial-gradient(circle at 42% 42%, rgba(200,220,255,.8) 0 .8px, transparent 1.4px),
+  radial-gradient(circle at 48% 12%, rgba(219,231,255,.8) 0 .6px, transparent 1.3px),
+  radial-gradient(circle at 55% 73%, rgba(226,235,255,.8) 0 .7px, transparent 1.5px),
+  radial-gradient(circle at 61% 29%, rgba(180,205,245,.75) 0 .7px, transparent 1.4px),
+  radial-gradient(circle at 68% 56%, rgba(233,240,255,.8) 0 .8px, transparent 1.5px),
+  radial-gradient(circle at 73% 14%, rgba(195,215,248,.8) 0 .6px, transparent 1.3px),
+  radial-gradient(circle at 79% 86%, rgba(226,234,255,.85) 0 .8px, transparent 1.5px),
+  radial-gradient(circle at 85% 41%, rgba(191,211,247,.8) 0 .7px, transparent 1.4px),
+  radial-gradient(circle at 91% 22%, rgba(233,239,255,.9) 0 .8px, transparent 1.5px),
+  radial-gradient(circle at 96% 69%, rgba(190,211,249,.8) 0 .7px, transparent 1.4px),
+  radial-gradient(ellipse at 18% 22%, rgba(130,85,125,.12), transparent 34%),
+  radial-gradient(ellipse at 38% 78%, rgba(64,112,167,.1), transparent 40%); }
+.solar-system { position: absolute; inset: 0; overflow: hidden; }
+.solar-sun { position: absolute; z-index: 2; top: 52%; left: 30%; width: 68px; height: 68px; transform: translate(-50%,-50%); border: 1px solid rgba(255,222,171,.72); border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff6d6 0, #ffd287 12%, #f99a4f 32%, #c65b3d 54%, #64364a 78%, #271b32 100%); box-shadow: 0 0 15px rgba(255,177,103,.72), 0 0 48px rgba(238,130,91,.32), 0 0 110px rgba(215,115,116,.14); }
+.solar-sun i { position: absolute; border-radius: 50%; background: rgba(99,53,47,.15); }
+.solar-sun i:nth-child(1) { width: 12px; height: 8px; top: 17px; left: 18px; }
+.solar-sun i:nth-child(2) { width: 8px; height: 6px; top: 37px; right: 15px; }
+.solar-sun i:nth-child(3) { width: 6px; height: 5px; bottom: 13px; left: 28px; }
+.orbit, .belt { position: absolute; top: 52%; left: 30%; border-radius: 50%; transform: translate(-50%,-50%) rotate(var(--tilt)); }
+.orbit { border: 0; }
+.orbit-mercury { width: 112px; height: 44px; --tilt: 3deg; }
+.orbit-venus { width: 158px; height: 62px; --tilt: -10deg; }
+.orbit-earth { width: 210px; height: 82px; --tilt: 7deg; }
+.orbit-mars { width: 264px; height: 104px; --tilt: -8deg; }
+.orbit-jupiter { width: 410px; height: 160px; --tilt: 12deg; }
+.orbit-saturn { width: 500px; height: 196px; --tilt: -13deg; }
+.orbit-uranus { width: 620px; height: 242px; --tilt: 8deg; }
+.orbit-neptune { width: 760px; height: 296px; --tilt: -7deg; }
+.planet-track, .debris-track { position: absolute; inset: 0; border-radius: 50%; animation: orbit-revolution var(--period) linear infinite; }
+.orbit-mercury .planet-track { --period: 22s; }
+.orbit-venus .planet-track { --period: 31s; }
+.orbit-earth .planet-track { --period: 40s; }
+.orbit-mars .planet-track { --period: 53s; }
+.orbit-jupiter .planet-track { --period: 88s; }
+.orbit-saturn .planet-track { --period: 116s; }
+.orbit-uranus .planet-track { --period: 164s; }
+.orbit-neptune .planet-track { --period: 215s; }
+.planet { position: absolute; top: 0; left: 50%; display: block; transform: translate(-50%,-50%); border-radius: 50%; overflow: hidden; }
+.planet-glint { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(110deg, transparent 9%, rgba(255,255,255,.08) 30%, rgba(255,255,255,.42) 48%, rgba(255,255,255,.03) 66%, transparent 91%); transform: translateX(-115%); animation: surface-spin var(--rotation, 8s) linear infinite; mix-blend-mode: screen; }
+.mercury { width: 7px; height: 7px; --rotation: 8s; background: radial-gradient(circle at 28% 25%, #dedbd0 0, #9c9ba0 30%, #515664 72%, #171e2c 100%); box-shadow: inset -2px -1px 3px #101723, 0 0 5px rgba(208,209,211,.45); }
+.venus { width: 11px; height: 11px; --rotation: 12s; background: radial-gradient(circle at 32% 26%, #fff3c5 0, #e9c784 35%, #b67d64 68%, #332b37 100%); box-shadow: inset -3px -1px 4px #302431, 0 0 8px rgba(242,207,153,.45); }
+.earth { width: 13px; height: 13px; --rotation: 7s; background: radial-gradient(ellipse at 60% 53%, #72b774 0 17%, transparent 18%), radial-gradient(ellipse at 32% 38%, #8ec97c 0 12%, transparent 13%), radial-gradient(circle at 30% 25%, #d1ecff 0, #468bc8 35%, #164075 73%, #071527 100%); box-shadow: inset -4px -2px 6px #06111f, 0 0 9px rgba(95,160,225,.48); }
+.earth::after { content: ''; position: absolute; inset: 2px 0; border-top: 1px solid rgba(235,247,255,.6); border-bottom: 1px solid rgba(224,239,255,.25); border-radius: 50%; transform: rotate(-24deg); }
+.mars { width: 9px; height: 9px; --rotation: 7.5s; background: radial-gradient(circle at 30% 22%, #ffd3ad 0, #c87555 35%, #783e3b 71%, #201c2a 100%); box-shadow: inset -3px -1px 4px #211923, 0 0 7px rgba(211,115,86,.35); }
+.asteroid-belt { width: 340px; height: 132px; --tilt: 2deg; }
+.asteroid-belt .debris-track { --period: 61s; }
+.asteroid-belt .debris-track i, .kuiper-belt .debris-track i { position: absolute; display: block; width: 3px; height: 2px; border-radius: 50%; background: #c3ae8c; box-shadow: 0 0 4px rgba(224,198,156,.45); }
+.debris-track i:nth-child(1) { left: 50%; top: 4%; }.debris-track i:nth-child(2) { left: 74%; top: 10%; width: 2px; }.debris-track i:nth-child(3) { left: 91%; top: 26%; height: 3px; }.debris-track i:nth-child(4) { left: 96%; top: 55%; width: 4px; }.debris-track i:nth-child(5) { left: 84%; top: 80%; }.debris-track i:nth-child(6) { left: 60%; top: 93%; width: 2px; }.debris-track i:nth-child(7) { left: 34%; top: 91%; height: 3px; }.debris-track i:nth-child(8) { left: 12%; top: 73%; }.debris-track i:nth-child(9) { left: 3%; top: 46%; width: 4px; }.debris-track i:nth-child(10) { left: 14%; top: 21%; height: 3px; }.debris-track i:nth-child(11) { left: 36%; top: 6%; width: 2px; }.debris-track i:nth-child(12) { left: 69%; top: 88%; height: 3px; }.debris-track i:nth-child(13) { left: 94%; top: 42%; width: 2px; }.debris-track i:nth-child(14) { left: 23%; top: 83%; }.debris-track i:nth-child(15) { left: 82%; top: 18%; height: 3px; }.debris-track i:nth-child(16) { left: 7%; top: 59%; width: 2px; }
+.jupiter { width: 31px; height: 31px; --rotation: 3s; background: radial-gradient(circle at 30% 26%, rgba(255,244,220,.82), transparent 38%), repeating-linear-gradient(0deg, #655154 0 3px, #c69c78 3px 5px, #ead1ad 5px 7px, #947568 7px 9px, #473c49 9px 12px); box-shadow: inset -9px -2px 12px rgba(10,13,22,.82), 0 0 13px rgba(205,165,131,.34); }
+.saturn { width: 27px; height: 27px; --rotation: 4s; overflow: visible; background: radial-gradient(circle at 31% 25%, rgba(255,241,207,.8), transparent 38%), repeating-linear-gradient(0deg, #74624e 0 4px, #e2c99b 4px 8px, #b79670 8px 11px, #827361 11px 14px); box-shadow: inset -8px -2px 10px rgba(11,13,20,.82), 0 0 12px rgba(213,190,143,.3); }
+.saturn::before, .saturn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 50px; height: 14px; transform: translate(-50%,-50%) rotate(-21deg); border: 3px solid rgba(218,197,160,.76); border-left-color: rgba(218,197,160,.28); border-right-color: rgba(218,197,160,.34); border-radius: 50%; }
+.saturn::after { width: 42px; height: 8px; border-width: 1px; border-color: rgba(244,223,185,.68); }
+.uranus { width: 19px; height: 19px; --rotation: 8s; overflow: visible; background: radial-gradient(circle at 30% 26%, #e5ffff 0, #8bd8df 32%, #388eaa 69%, #11253b 100%); box-shadow: inset -6px -1px 8px #081523, 0 0 12px rgba(107,203,219,.42); }
+.uranus::after { content: ''; position: absolute; top: 50%; left: 50%; width: 35px; height: 8px; transform: translate(-50%,-50%) rotate(72deg); border: 1px solid rgba(169,225,230,.5); border-radius: 50%; }
+.neptune { width: 18px; height: 18px; --rotation: 8s; background: radial-gradient(circle at 30% 25%, #8cc9ff 0, #286dc2 34%, #133979 70%, #091528 100%); box-shadow: inset -6px -2px 8px #071323, 0 0 12px rgba(77,129,218,.4); }
+.neptune::after { content: ''; position: absolute; right: 3px; top: 8px; width: 4px; height: 2px; border-radius: 50%; background: rgba(237,218,198,.72); }
+.asteroid-belt i:nth-child(2n) { background: #d0bb99; }
+.kuiper-belt { width: min(1120px, 122vw); height: min(450px, 72vh); --tilt: -8deg; }
+.kuiper-belt .debris-track { --period: 265s; }
+.kuiper-belt .debris-track i { width: 2px; height: 2px; background: #a9bfd9; box-shadow: 0 0 4px rgba(133,178,225,.55); }
+@keyframes orbit-revolution { to { transform: rotate(1turn); } }
+@keyframes surface-spin { from { transform: translateX(-115%); } to { transform: translateX(115%); } }
