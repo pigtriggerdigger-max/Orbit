@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Classic Minesweeper with a modern playfield, three difficulties, and touch or keyboard controls.">
+<title>Minesweeper | Orbit</title>
+<style>
+:root{color-scheme:light;--paper:#f4f0e7;--ink:#282722;--muted:#58554c;--rule:#d1cbbc;--well:#c4c0b4;--tile-face:#e5e2d9;--raised:#fffcf3;--tile-edge:#a9a497;--red:#9a392f;--light-red:#f3e1d8;--blue:#29496a;--type:"Trebuchet MS","Segoe UI",sans-serif;font:15px/1.38 var(--type)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink)}
+main{width:min(930px,100%);margin:0 auto;padding:14px 12px;display:grid;justify-items:center;gap:9px}
+header,.toolbar,.status{width:min(100%,530px)}
+header{display:flex;justify-content:space-between;gap:12px;align-items:end;border-bottom:1px solid var(--rule);padding-bottom:9px}
+h1{font:700 clamp(1.75rem,5.4vmin,2.85rem)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0}
+.hud{display:flex;gap:12px}.hud div{text-align:right;min-width:27px}.hud span{display:block;color:var(--muted);font-size:.69rem}.hud strong{display:block;font-size:clamp(.87rem,2.8vmin,1.15rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.12}
+button{color:var(--ink);font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.modes,.actions{display:flex;gap:4px}.toolbar button,.outcome button{min-height:34px;padding:0 8px;border:1px solid transparent;border-radius:4px;font-size:.75rem;font-weight:700}
+.modes button{background:transparent;color:var(--muted);padding-inline:6px}.modes button:hover{background:#e8e3d7;color:var(--ink)}.modes button[aria-pressed=true]{color:var(--ink);background:#e9e4d8;border-color:var(--rule)}
+.actions button{background:#eeeae0;border-color:var(--rule)}.actions button:hover{background:#e6e0d3}.actions button[aria-pressed=true]{background:var(--light-red);color:var(--red);border-color:#be8c81}
+#reset,.outcome button{border-color:#353a37;background:#353a37;color:#fffcf2}#reset:hover,.outcome button:hover{background:#515751}
+.field{max-width:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #8e8a7d;background:var(--well);border-radius:4px;padding:5px;scrollbar-color:#938c7d #ddd8ca;box-shadow:0 2px #aea797}
+.board{--gap:2px;--tile:min(47px,max(20px,min(calc((100vw - 52px) / var(--cols)),calc((100dvh - 170px) / var(--rows)))));display:grid;grid-template-columns:repeat(var(--cols),var(--tile));gap:var(--gap);width:max-content}
+.board[data-difficulty=expert]{--tile:min(39px,max(20px,min(calc((100vw - 145px) / 30),calc((100dvh - 196px) / 16))))}
+.c{position:relative;display:grid;place-content:center;width:var(--tile);height:var(--tile);border:1px solid var(--tile-edge);border-top-color:var(--raised);border-left-color:var(--raised);border-radius:2px;background:var(--tile-face);box-shadow:inset 0 -1px #c6c1b4;color:var(--ink);font:800 clamp(.68rem,calc(var(--tile)*.53),1.38rem) var(--type);padding:0;touch-action:manipulation;user-select:none}
+.c:hover{background:#f3eee2}.c:focus-visible{outline-offset:-2px;z-index:1}
+.c.open{border-color:#d6d0c4;background:#f5f1e8;box-shadow:none}.c.open:hover{background:#f9f6ed}
+.c.flag{color:var(--red)}.c.bad{color:var(--red);background:#efdbd2;border-color:#ca9f95}.c.red{color:#591f1b;background:#e7b4a8;border-color:#ae6d60}
+.c[data-num="1"]{color:var(--blue)}.c[data-num="2"]{color:#3f536a}.c[data-num="3"]{color:#8a3831}.c[data-num="4"],.c[data-num="5"],.c[data-num="6"],.c[data-num="7"],.c[data-num="8"]{color:#523b3a}
+.c svg{width:clamp(11px,calc(var(--tile)*.51),23px);height:auto;display:block;pointer-events:none}
+.c.found{animation:pop .13s ease-out}@keyframes pop{from{filter:brightness(.95)}}
+.status{margin:1px 0 0;color:var(--muted);font-size:.76rem;text-align:center;min-height:1em}
+.outcome{width:min(100%,430px);background:#ede8da;border:1px solid var(--rule);border-radius:4px;padding:6px 9px;display:flex;align-items:center;gap:8px;justify-content:space-between}.outcome[hidden]{display:none}.outcome strong{font-size:.85rem}.outcome button{white-space:nowrap}
+@media(max-width:550px){main{padding-top:10px}.hud{gap:6px}.hud span{font-size:.59rem}.modes button,.actions button{font-size:.71rem;padding:0 5px}.status{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){.c.found{animation:none}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Minesweeper</h1></div>
+<div class="hud"><div><span>Mines</span><strong id="remaining">10</strong></div><div><span>Time</span><strong id="clock">0:00</strong></div><div><span>Best</span><strong id="best">—</strong></div></div>
+</header>
+<div class="toolbar">
+<div class="modes" role="group" aria-label="Difficulty"><button type="button" data-mode="easy">Beginner</button><button type="button" data-mode="medium">Intermediate</button><button type="button" data-mode="expert">Expert</button></div>
+<div class="actions"><button id="flagMode" type="button" aria-pressed="false">Flag mode</button><button id="reset" type="button">New board</button></div>
+</div>
+<div class="field"><div id="board" class="board" role="grid" aria-label="Minesweeper grid" aria-describedby="hint"></div></div>
+<div class="outcome" id="outcome" hidden><strong id="result" role="status"></strong><button type="button" id="again">Play again</button></div>
+<p class="status" id="hint">Tap to reveal. Right-click, hold, or press F to flag.</p>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), grid=$('board'), storage='orbit-minesweeper-v1';
+const options={easy:[9,9,10],medium:[16,16,40],expert:[16,30,99]};
+const icons={
+ flag:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 21V4m0 1 13 4-13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ mine:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3M8 16l-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="6" fill="currentColor"/><circle cx="10" cy="10" r="1.2" fill="#23353e"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
+};
+function read(){try{return JSON.parse(localStorage.getItem(storage))||{}}catch{return {}}}
+const stored=read(), bestTimes={};
+for(const key of Object.keys(options))if(Number.isFinite(stored.bestTimes?.[key])&&stored.bestTimes[key]>=0)bestTimes[key]=stored.bestTimes[key];
+let difficulty=Object.hasOwn(options,stored.difficulty)?stored.difficulty:'easy', rows, cols, mines, cells=[], buttons=[], neighbors=[], cursor=0, opened=0, flags=0, state='ready', firstHit=-1, flagMode=false, begun=0, elapsed=0, timer=0, press=null, skip=null;
+function save(){try{localStorage.setItem(storage,JSON.stringify({difficulty,bestTimes}))}catch{}}
+const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const seconds=()=>state==='running'?Math.max(0,Math.floor((performance.now()-begun)/1000)):elapsed;
+function hud(){
+ $('remaining').textContent=mines-flags;$('clock').textContent=time(seconds());
+ $('best').textContent=Number.isInteger(bestTimes[difficulty])?time(bestTimes[difficulty]):'—';
+}
+function cancelPress(){if(press)clearTimeout(press.timer);press=null;}
+function newBoard(mode=difficulty,focus=false){
+ clearInterval(timer);cancelPress();skip=null;
+ difficulty=mode;[rows,cols,mines]=options[mode];opened=flags=elapsed=0;firstHit=-1;state='ready';cursor=0;flagMode=false;
+ const nodes=document.createDocumentFragment();
+ cells=Array.from({length:rows*cols},()=>({mine:false,open:false,flag:false,n:0}));
+ neighbors=cells.map((_,i)=>{
+  const x=i%cols,y=Math.floor(i/cols), list=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<cols&&y+dy>=0&&y+dy<rows)list.push((y+dy)*cols+x+dx);
+  return list;
+ });
+ buttons=cells.map((_,i)=>{
+  if(i%cols===0){const row=document.createElement('div');row.setAttribute('role','row');row.style.display='contents';nodes.append(row);}
+  const b=document.createElement('button');b.type='button';b.className='c';b.dataset.i=i;b.setAttribute('role','gridcell');b.tabIndex=i===0?0:-1;nodes.lastChild.append(b);return b;
+ });
+ grid.style.setProperty('--rows',rows);grid.style.setProperty('--cols',cols);grid.dataset.difficulty=mode;
+ grid.setAttribute('aria-rowcount',rows);grid.setAttribute('aria-colcount',cols);grid.replaceChildren(nodes);
+ document.querySelectorAll('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.mode===mode)));
+ $('flagMode').setAttribute('aria-pressed','false');$('outcome').hidden=true;
+ $('hint').textContent=mode==='expert'?'Swipe sideways for the full board. Use Flag mode to mark mines.':'Tap to reveal. Right-click, hold, or press F to flag.';
+ refresh();save();if(focus)buttons[0].focus({preventScroll:true});
+}
+function start(first){
+ const excluded=new Set([first,...neighbors[first]]), allowed=cells.map((_,i)=>i).filter(i=>!excluded.has(i));
+ for(let j=0;j<mines;j++){
+  const k=j+Math.floor(Math.random()*(allowed.length-j));[allowed[j],allowed[k]]=[allowed[k],allowed[j]];
+  cells[allowed[j]].mine=true;
+ }
+ cells.forEach((c,i)=>{c.n=neighbors[i].reduce((n,j)=>n+Number(cells[j].mine),0);});
+ state='running';begun=performance.now();timer=setInterval(hud,250);
+}
+function paint(i){
+ const c=cells[i], b=buttons[i], lost=state==='lost', won=state==='won', shown=c.open||lost&&c.mine, x=i%cols+1,y=Math.floor(i/cols)+1;
+ const kind=lost&&c.flag&&!c.mine?'wrong flag':lost&&c.mine&&!c.flag?'mine':c.flag||won&&c.mine?'flagged':c.open?c.n?'clue '+c.n:'empty':'covered';
+ b.setAttribute('aria-label','Row '+y+', column '+x+': '+kind);
+ b.className='c'+(shown?' open':'')+(c.flag||won&&c.mine?' flag':'')+(kind==='wrong flag'?' bad':'')+(i===firstHit?' red':'');
+ if(c.open&&c.n&&!c.mine)b.dataset.num=c.n;else b.removeAttribute('data-num');
+ b.innerHTML=kind==='wrong flag'?icons.x:c.flag||won&&c.mine?icons.flag:lost&&c.mine?icons.mine:c.open&&c.n?String(c.n):'';
+}
+function refresh(){cells.forEach((_,i)=>paint(i));hud();}
+function done(next,hit=-1){
+ elapsed=seconds();state=next;clearInterval(timer);firstHit=hit;
+ if(next==='won'){
+  const record=bestTimes[difficulty]===undefined||elapsed<bestTimes[difficulty];
+  if(record){bestTimes[difficulty]=elapsed;save();}
+  flags=mines;
+  $('result').textContent='Field cleared in '+time(elapsed)+(record?' · New best!':'');
+ }else $('result').textContent='Mine hit. Try a fresh board.';
+ $('outcome').hidden=false;refresh();
+}
+function revealMany(indices){
+ const hit=indices.find(i=>cells[i].mine&&!cells[i].flag);
+ if(hit!==undefined){done('lost',hit);return;}
+ const stack=[...indices], touched=[];
+ while(stack.length){
+  const i=stack.pop(), c=cells[i];
+  if(c.flag||c.open||c.mine)continue;
+  c.open=true;opened++;touched.push(i);
+  if(!c.n)stack.push(...neighbors[i]);
+ }
+ if(opened===cells.length-mines){done('won');return;}
+ for(const i of touched){paint(i);buttons[i].classList.add('found');}
+ hud();
+}
+function reveal(i){
+ if(state==='lost'||state==='won'||cells[i].flag)return;
+ if(state==='ready')start(i);
+ const c=cells[i];
+ if(c.open){
+  if(!c.n||neighbors[i].filter(j=>cells[j].flag).length!==c.n)return;
+  revealMany(neighbors[i].filter(j=>!cells[j].flag&&!cells[j].open));
+ }else revealMany([i]);
+}
+function mark(i){
+ if(state==='lost'||state==='won'||cells[i].open)return;
+ const c=cells[i];c.flag=!c.flag;flags+=c.flag?1:-1;paint(i);hud();
+}
+function focusCell(i){
+ if(!buttons[i])return;
+ buttons[cursor].tabIndex=-1;cursor=i;buttons[i].tabIndex=0;buttons[i].focus();
+}
+const index=e=>e.target.closest?.('button[data-i]')?Number(e.target.closest('button[data-i]').dataset.i):-1;
+grid.addEventListener('focusin',e=>{const i=index(e);if(i>=0&&i!==cursor){buttons[cursor].tabIndex=-1;cursor=i;buttons[i].tabIndex=0;}});
+grid.addEventListener('click',e=>{
+ const i=index(e);if(i<0)return;
+ if(skip?.i===i&&performance.now()<skip.until){skip=null;return;}
+ if(flagMode||e.shiftKey)mark(i);else reveal(i);
+});
+grid.addEventListener('contextmenu',e=>{const i=index(e);if(i<0)return;e.preventDefault();if(e.pointerType==='touch'||skip?.i===i&&performance.now()<skip.until)return;mark(i);});
+grid.addEventListener('pointerdown',e=>{
+ const i=index(e);if(i<0||e.pointerType!=='touch'||!e.isPrimary)return;
+ cancelPress();skip=null;const timer=setTimeout(()=>{mark(i);if(press)press.held=true;skip={i,until:Infinity};},400);press={id:e.pointerId,x:e.clientX,y:e.clientY,timer,held:false};
+});
+grid.addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)cancelPress();});
+for(const type of ['pointercancel','pointerup','lostpointercapture'])grid.addEventListener(type,e=>{if(press?.id===e.pointerId){if(press.held&&skip)skip.until=performance.now()+850;cancelPress();}});
+grid.addEventListener('keydown',e=>{
+ const i=index(e);if(i<0||e.altKey||e.metaKey||e.ctrlKey)return;
+ const x=i%cols,y=Math.floor(i/cols), k=e.key;
+ const target={ArrowLeft:y*cols+Math.max(0,x-1),ArrowRight:y*cols+Math.min(cols-1,x+1),ArrowUp:Math.max(0,y-1)*cols+x,ArrowDown:Math.min(rows-1,y+1)*cols+x}[k];
+ if(target!==undefined){e.preventDefault();focusCell(target);}
+ else if(k.toLowerCase()==='f'){e.preventDefault();mark(i);}
+ else if(k==='Enter'&&cells[i].open){e.preventDefault();reveal(i);}
+});
+document.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{if(difficulty!==e.dataset.mode)newBoard(e.dataset.mode);});
+$('flagMode').onclick=()=>{flagMode=!flagMode;$('flagMode').setAttribute('aria-pressed',String(flagMode));};
+$('reset').onclick=()=>newBoard(difficulty,true);
+$('again').onclick=()=>newBoard(difficulty,true);
+newBoard();
+</script></body></html>

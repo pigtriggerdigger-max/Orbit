@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><defs>
+<pattern id="checks" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 0h24v24H0zM24 24h24v24H24z" fill="#7da466" opacity=".18"/></pattern>
+<linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#d9ee84"/><stop offset="1" stop-color="#8eb459"/></linearGradient></defs>
+<rect width="640" height="320" fill="#2c513b"/><rect width="640" height="320" fill="url(#checks)"/><path d="M16 16h608v288H16z" fill="none" stroke="#a3c18a" stroke-opacity=".45" stroke-width="2"/>
+<text x="54" y="101" font-family="Segoe UI,sans-serif" font-size="15" font-weight="750" letter-spacing="4" fill="#c7e2b6">ARCADE CLASSIC</text>
+<text x="45" y="183" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="88" letter-spacing="-5" fill="#ffe594">Snake</text>
+<path d="M56 209h104" stroke="#c4d29d" stroke-width="2"/><text x="54" y="242" font-family="Segoe UI,sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#e6efbd">APPLE ORCHARD</text>
+<path d="M362 238c29 11 84 18 97-7 19-37-61-28-60-61 0-29 28-45 49-40" fill="none" stroke="#193c2c" stroke-width="42" stroke-linecap="round"/>
+<path d="M362 236c29 11 84 18 97-7 19-37-61-28-60-61 0-29 28-45 49-40" fill="none" stroke="#a7cc69" stroke-width="35" stroke-linecap="round"/>
+<path d="M376 231c23 8 48 9 57 4m9-31c-17-5-37-12-43-25" fill="none" stroke="#d9ed84" stroke-width="7" stroke-linecap="round"/>
+<path d="M488 145h26l11-5m-11 5 11 5" fill="none" stroke="#f38d95" stroke-width="5" stroke-linecap="round"/>
+<path d="M420 113c9-14 24-13 34-8 22-2 40 6 41 22 2 19-15 35-36 36-29 1-49-9-49-27 0-10 3-19 10-23Z" fill="url(#leaf)" stroke="#193c2c" stroke-width="5"/>
+<ellipse cx="439" cy="114" rx="10" ry="11" fill="#fff7d7"/><ellipse cx="454" cy="123" rx="11.5" ry="13" fill="#fff7d7"/>
+<ellipse cx="443" cy="114" rx="4" ry="5" fill="#243629"/><ellipse cx="458" cy="123" rx="4" ry="6" fill="#243629"/>
+<circle cx="460" cy="121" r="1.5" fill="#fff"/><ellipse cx="436" cy="142" rx="5" ry="2.8" fill="#ec9c77"/>
+<path d="M458 146q13 9 23-7" fill="none" stroke="#3a6036" stroke-width="3" stroke-linecap="round"/>
+<path d="M555 132c-22-18-42 14-18 34 9 10 13 1 18 5 12 7 31-17 25-33-4-12-18-12-25-6Z" fill="#ed6e58" stroke="#563b31" stroke-width="3"/>
+<path d="M555 132q-5-9 1-15" stroke="#614131" stroke-width="3" fill="none"/><ellipse cx="565" cy="120" rx="11" ry="4" transform="rotate(-25 565 120)" fill="#b5d784"/><ellipse cx="542" cy="143" rx="4" ry="6" fill="#ffd4a6"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><defs>
+<linearGradient id="base" x2="0" y2="1"><stop stop-color="#363680"/><stop offset="1" stop-color="#0b102b"/></linearGradient>
+<pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#98a5ef" opacity=".28"/></pattern>
+<g id="tile"><rect y="4" width="40" height="40" rx="6" fill="#0a102d"/><rect width="40" height="40" rx="6" fill="currentColor"/><path d="M7 33V7h26" fill="none" stroke="#fff" opacity=".5" stroke-width="2"/><path d="M7 34h27V7" fill="none" stroke="#101332" opacity=".25" stroke-width="3"/></g></defs>
+<rect width="640" height="320" fill="url(#base)"/><rect width="640" height="320" fill="url(#dots)"/>
+<path d="M-40 135 112-17m-152 191L149-15m530 138L471 331m207-175L501 333" fill="none" stroke="#a29cff" stroke-opacity=".35" stroke-width="2"/>
+<g transform="translate(88 113) rotate(-16)" style="color:#65eadc"><use href="#tile"/><use href="#tile" y="45"/><use href="#tile" x="-45" y="45"/></g>
+<g transform="translate(519 91) rotate(16)" style="color:#ff8197"><use href="#tile"/><use href="#tile" y="45"/><use href="#tile" x="45" y="45"/></g>
+<g transform="translate(528 236) rotate(-11)" style="color:#b395ff"><use href="#tile"/></g>
+<path d="M131 232h22m-11-11v22m344-47h20m-10-10v20" fill="none" stroke="#d6d9ff" stroke-width="2"/>
+<text x="320" y="102" text-anchor="middle" font-family="Consolas,monospace" font-size="15" font-weight="700" letter-spacing="3" fill="#bed3ff">ORBIT STUDIOS</text>
+<g font-family="Segoe UI, sans-serif" font-style="italic" text-anchor="middle" font-weight="900" font-size="77" letter-spacing="-7">
+<text x="315" y="197" fill="#100f38" stroke="#100f38" stroke-width="2">CROSSCUT</text>
+<text x="315" y="189" fill="#fff8e8">CROSS<tspan fill="#ffce65">CUT</tspan></text></g>
+<path d="M263 217h30" stroke="#61eddd" stroke-width="4"/><path d="M299 217h42" stroke="#bb9dff" stroke-width="4"/><path d="M347 217h30" stroke="#ff8197" stroke-width="4"/>
+<text x="320" y="249" text-anchor="middle" font-family="Consolas,monospace" font-size="13" font-weight="700" letter-spacing="3" fill="#ced8fa">BLOCK PUZZLE</text></svg>

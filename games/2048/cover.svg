@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+<defs><pattern id="r" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0v34" fill="none" stroke="#af8154" opacity=".16"/></pattern></defs>
+<rect width="640" height="320" fill="#f5e9d7"/><rect width="640" height="320" fill="url(#r)"/>
+<path d="M58 209h269M58 215h160" stroke="#b38561" stroke-width="2" opacity=".7"/>
+<text x="57" y="102" fill="#815839" font-family="Segoe UI, sans-serif" font-weight="650" font-size="16" letter-spacing="3">NUMBER PUZZLE</text>
+<text x="48" y="190" fill="#4c392c" font-family="Segoe UI, sans-serif" font-weight="800" font-size="112" letter-spacing="-10">2048</text>
+<g transform="translate(379 55)"><rect width="207" height="207" rx="13" fill="#9e7556"/>
+<g font-family="Segoe UI, sans-serif" font-weight="800" font-size="38" text-anchor="middle">
+<rect x="10" y="10" width="89" height="89" rx="6" fill="#f1e2c9"/><text x="54" y="69" fill="#503a2a">2</text>
+<rect x="108" y="10" width="89" height="89" rx="6" fill="#efa061"/><text x="152" y="69" fill="#4e2c1e">8</text>
+<rect x="10" y="108" width="89" height="89" rx="6" fill="#bc5042"/><text x="54" y="167" fill="#fffaf1">32</text>
+<rect x="108" y="108" width="89" height="89" rx="6" fill="#874d17"/><text x="152" y="163" fill="#fff6dc" font-size="27">2048</text></g></g>
+</svg>

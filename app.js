@@ -1,6 +1,145 @@
-const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);const base='https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@9c71308f1e6f583b90a922172a0963292703ef3f/games/aetherbound/';let prefs={};try{prefs=JSON.parse(localStorage.getItem('orbit-os')||'{}')}catch{}const save=()=>{try{localStorage.setItem('orbit-os',JSON.stringify(prefs))}catch{}};let z=20;function open(id){const w=$('#'+id);w.hidden=false;w.style.zIndex=++z;$('#context').textContent=id==='player'?'Aetherbound':id[0].toUpperCase()+id.slice(1)}function home(){all('.window').forEach(w=>w.hidden=true);$('#context').textContent='Desktop'}all('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));all('[data-home]').forEach(b=>b.onclick=home);all('[data-close],[data-minimize]').forEach(b=>b.onclick=()=>{$('#'+(b.dataset.close||b.dataset.minimize)).hidden=true;if((b.dataset.close||b.dataset.minimize)==='player')void leaveGameDisplay();if(b.dataset.close==='player'){$('#player-body').replaceChildren();void 0}});all('[data-maximize]').forEach(b=>b.onclick=async()=>{const w=$('#'+b.dataset.maximize);if(w.id==='player'){await toggleGameDisplay();return}try{if(document.fullscreenElement===w)await document.exitFullscreen();else await w.requestFullscreen()}catch{w.classList.toggle('maximized')}});all('.window').forEach(w=>{w.onpointerdown=()=>w.style.zIndex=++z;const bar=w.querySelector('.titlebar');bar.onpointerdown=e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<700)return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=e=>{w.style.left=Math.max(0,Math.min(innerWidth-100,e.clientX-dx))+'px';w.style.top=Math.max(52,Math.min(innerHeight-140,e.clientY-dy))+'px'};bar.onpointerup=()=>bar.onpointermove=null}});function tick(){const d=new Date();$('#clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:!prefs.hour24}).format(d);$('#bar-clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(d);$('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(d)}tick();setInterval(tick,1000);$('#name').value=prefs.name||'';function greet(){$('#greeting').textContent=prefs.name?'Welcome back, '+prefs.name:'Welcome back'}greet();$('#profile-form').onsubmit=e=>{e.preventDefault();prefs.name=$('#name').value.trim();save();greet();$('#save-note').textContent='Saved'};$('#motion').checked=prefs.motion!==false;$('#desktop').classList.toggle('paused',prefs.motion===false);$('#motion').onchange=e=>{prefs.motion=e.target.checked;save();$('#desktop').classList.toggle('paused',!prefs.motion)};$('#clock-format').checked=!!prefs.hour24;$('#clock-format').onchange=e=>{prefs.hour24=e.target.checked;save();tick()};$('#fullscreen').onclick=()=>{const root=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen().catch(()=>{})};let filter='all';function library(){const visible='aetherbound'.includes($('#search').value.toLowerCase())&&(filter==='all'||filter==='favorites'&&prefs.favorite||filter==='recent'&&prefs.played);$('#game-detail').hidden=!visible;$('#empty').hidden=!!visible;$('#favorite-count').textContent=prefs.favorite?1:0;$('#favorite').textContent=prefs.favorite?'Remove favorite':'Add to favorites';$('#favorite').setAttribute('aria-pressed',!!prefs.favorite)}all('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;all('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));$('#library-title').textContent=b.textContent.replace(/\d/g,'').trim();library()});$('#search').oninput=library;$('#favorite').onclick=()=>{prefs.favorite=!prefs.favorite;save();library()};library();$('.game-cover').style.backgroundImage='linear-gradient(90deg,#111a22c9,#111a2240),url('+base+'cover.jpg)';$('#game-status').textContent='The Sunken Aqueduct · Two-player platform puzzle';$('#launch-note').textContent='Play with a keyboard or touch controls.';$('#play').disabled=false;$('#play').onclick=async()=>{open('player');if($('#player-body iframe'))return;$('#player-body').textContent='Loading Aetherbound…';try{const r=await fetch(base+'index.html');if(!r.ok)throw Error();let html=await r.text();html=html.replace('<head>','<head><base href="'+base+'">');const frame=document.createElementNS('http://www.w3.org/1999/xhtml','iframe');frame.setAttribute('title','Aetherbound');frame.setAttribute('allow',"fullscreen 'none'; autoplay");frame.addEventListener('load',()=>{try{wireGameDisplay(frame);frame.contentDocument.addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();e.stopImmediatePropagation();/* Fullscreen is controlled by the window button. */},true)}catch{}});frame.srcdoc=html;$('#player-body').replaceChildren(frame);prefs.played=true;save()}catch{$('#player-body').textContent='Could not load Aetherbound. Close this window and try Play again.'}};
-
-
+const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);const base='https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@9c71308f1e6f583b90a922172a0963292703ef3f/games/aetherbound/';let prefs={};try{prefs=JSON.parse(localStorage.getItem('orbit-os')||'{}')}catch{}const save=()=>{try{localStorage.setItem('orbit-os',JSON.stringify(prefs))}catch{}};let z=20;function open(id){const w=$('#'+id);w.hidden=false;w.style.zIndex=++z;$('#context').textContent=id==='player'?'Aetherbound':id[0].toUpperCase()+id.slice(1)}function home(){all('.window').forEach(w=>w.hidden=true);$('#context').textContent='Desktop'}all('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));all('[data-home]').forEach(b=>b.onclick=home);all('[data-close],[data-minimize]').forEach(b=>b.onclick=()=>{$('#'+(b.dataset.close||b.dataset.minimize)).hidden=true;if((b.dataset.close||b.dataset.minimize)==='player')void leaveGameDisplay();if(b.dataset.close==='player'){++loadId;launchedId=null;$('#player-body').replaceChildren()}});all('[data-maximize]').forEach(b=>b.onclick=async()=>{const w=$('#'+b.dataset.maximize);if(w.id==='player'){await toggleGameDisplay();return}try{if(document.fullscreenElement===w)await document.exitFullscreen();else await w.requestFullscreen()}catch{w.classList.toggle('maximized')}});all('.window').forEach(w=>{w.onpointerdown=()=>w.style.zIndex=++z;const bar=w.querySelector('.titlebar');bar.onpointerdown=e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<700)return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=e=>{w.style.left=Math.max(0,Math.min(innerWidth-100,e.clientX-dx))+'px';w.style.top=Math.max(52,Math.min(innerHeight-140,e.clientY-dy))+'px'};bar.onpointerup=()=>bar.onpointermove=null}});function tick(){const d=new Date();$('#clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:!prefs.hour24}).format(d);$('#bar-clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(d);$('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(d)}tick();setInterval(tick,1000);$('#name').value=prefs.name||'';function greet(){$('#greeting').textContent=prefs.name?'Welcome back, '+prefs.name:'Welcome back'}greet();$('#profile-form').onsubmit=e=>{e.preventDefault();prefs.name=$('#name').value.trim();save();greet();$('#save-note').textContent='Saved'};$('#motion').checked=prefs.motion!==false;$('#desktop').classList.toggle('paused',prefs.motion===false);$('#motion').onchange=e=>{prefs.motion=e.target.checked;save();$('#desktop').classList.toggle('paused',!prefs.motion)};$('#clock-format').checked=!!prefs.hour24;$('#clock-format').onchange=e=>{prefs.hour24=e.target.checked;save();tick()};$('#fullscreen').onclick=()=>{const root=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen().catch(()=>{})};
+// A new game is a catalog entry, not a layout change.
+const games=[{
+  id:'aetherbound',title:'Aetherbound',genre:'Puzzle platformer',
+  mode:'Solo or local co-op',base,cover:'cover.jpg',
+  description:'Guide two elemental allies through 60 trials, solving puzzles and taking on guardians in the Sunken Aqueduct.',
+  controls:'Play with a keyboard or touch controls.',
+  updated:'2026-12-03T10:19:51-06:00',updatedLabel:'Dec 3, 2026 · 10:19 AM CST'
+},{
+  id:'crosscut',title:'Crosscut',genre:'Block puzzle',
+  mode:'Solo',base:new URL('./games/crosscut/',location.href).href,cover:'cover.svg',
+  description:'Fit shapes onto an 8×8 board. Clear a row and column together for a Crosscut bonus and see how long you can keep your combo going.',
+  controls:'Drag pieces or select one and tap a square. On keyboard, use 1–3, arrow keys, and Enter.'
+},{
+  id:'2048',title:'2048',genre:'Number puzzle',
+  mode:'Solo',base:new URL('./games/2048/',location.href).href,cover:'cover.svg',
+  description:'Slide matching numbers together on a 4×4 board. Reach 2048, then keep merging to beat your best.',
+  controls:'Use arrow keys, WASD, or swipe on the board.'
+},{
+  id:'snake',title:'Snake',genre:'Arcade',
+  mode:'Solo',base:new URL('./games/snake/',location.href).href,cover:'cover.svg',
+  description:'Guide a cartoon snake around the orchard, gobble apples, and see how long you can grow without hitting a wall or your own tail.',
+  controls:'Use arrow keys, WASD, or swipe across the orchard. Press P or tap Pause to take a break.'
+},{
+  id:'minesweeper',title:'Minesweeper',genre:'Logic puzzle',
+  mode:'Solo',base:new URL('./games/minesweeper/',location.href).href,cover:'cover.svg',
+  description:'Use number clues to flag hidden mines and clear the field. Play Beginner, Intermediate, or Expert and beat your best time.',
+  controls:'Click or tap to reveal. Right-click, hold, press F, or turn on Flag mode to mark a mine.'
+}];
+const filters={all:'All games',favorites:'Favorites',recent:'Recently played'};
+const cards=new Map();
+const favorites=prefs.gameFavorites&&typeof prefs.gameFavorites==='object'&&!Array.isArray(prefs.gameFavorites)?prefs.gameFavorites:(prefs.gameFavorites={aetherbound:!!prefs.favorite});
+const played=prefs.gamePlayed&&typeof prefs.gamePlayed==='object'&&!Array.isArray(prefs.gamePlayed)?prefs.gamePlayed:(prefs.gamePlayed={aetherbound:prefs.played?1:0});
+let filter='all', launchedId=null, loadId=0;
+function element(tag,attrs={},content=''){
+  const node=document.createElementNS('http://www.w3.org/1999/xhtml',tag);
+  Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,val));
+  if(content)node.textContent=content;
+  return node;
+}
+function gameCard(game){
+  const item=element('div',{'role':'listitem',class:'game-tile'});
+  const card=element('article',{class:'game-card','aria-labelledby':'game-'+game.id,'data-game-id':game.id});
+  const art=element('div',{class:'game-art'});
+  const cover=element('img',{src:new URL(game.cover,game.base).href,alt:'',decoding:'async',loading:'lazy'});
+  cover.addEventListener('error',()=>cover.hidden=true);
+  const favorite=element('button',{class:'game-favorite',type:'button'});
+  favorite.onclick=()=>{
+    favorites[game.id]=!favorites[game.id];
+    save();library();
+    if(item.hidden)document.querySelector('[data-filter="favorites"]')?.focus();
+  };
+  art.append(cover,favorite);
+  const body=element('div',{class:'game-card-body'});
+  const genre=element('p',{class:'game-card-genre'},game.genre);
+  const name=element('h2',{id:'game-'+game.id},game.title);
+  const description=element('p',{class:'game-description'},game.description);
+  const mode=element('p',{class:'game-card-mode'},game.mode);
+  const actions=element('div',{class:'game-card-actions'});
+  const play=element('button',{class:'primary',type:'button','aria-label':'Play '+game.title},'Play');
+  play.onclick=()=>launchGame(game);
+  const details=element('details',{class:'game-card-details'});
+  const summary=element('summary',{},'Details');
+  const extra=element('div',{class:'game-details-body'});
+  extra.append(element('p',{},game.controls));
+  if(game.updated)extra.append(element('p',{},'Updated '),element('time',{datetime:game.updated},game.updatedLabel));
+  details.append(summary,extra);
+  details.addEventListener('toggle',()=>{
+    if(details.open||item.hidden)return;
+    const scroller=item.closest('.game-list-scroll');
+    const top=item.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+    if(top<0)scroller.scrollTop+=top-3;
+  });
+  actions.append(play);body.append(genre,name,description,mode,actions,details);
+  card.append(art,body);item.append(card);$('#game-grid').append(item);
+  cards.set(game.id,{item,favorite});
+}
+function library(){
+  const query=$('#search').value.trim().toLowerCase();
+  let count=0;
+  const ordered=filter==='recent'?[...games].sort((a,b)=>(played[b.id]||0)-(played[a.id]||0)):games;
+  for(const game of ordered){
+    const {item,favorite}=cards.get(game.id), liked=!!favorites[game.id];
+    const matches=[game.title,game.description,game.genre,game.mode].join(' ').toLowerCase().includes(query);
+    const visible=matches&&(filter==='all'||filter==='favorites'&&liked||filter==='recent'&&!!played[game.id]);
+    item.hidden=!visible;
+    item.style.order=filter==='recent'?String(ordered.indexOf(game)):'';
+    if(visible)count++;
+    favorite.textContent=liked?'★':'☆';
+    favorite.setAttribute('aria-pressed',String(liked));
+    favorite.setAttribute('aria-label',(liked?'Remove ':'Add ')+game.title+(liked?' from favorites':' to favorites'));
+    favorite.title=liked?'Remove from favorites':'Add to favorites';
+  }
+  $('#library-title').textContent=filters[filter];
+  $('#library-count').textContent=count+(count===1?' game':' games');
+  $('#favorite-count').textContent=games.filter(game=>favorites[game.id]).length;
+  $('#empty').hidden=count!==0;
+  $('#empty-title').textContent=query?'No matches':filter==='favorites'?'No favorites yet':filter==='recent'?'Nothing played yet':'No games yet';
+  $('#empty-copy').textContent=query?'Try a different title, genre, or keyword.':filter==='favorites'?'Tap the star on a game to save it here.':filter==='recent'?'Games you launch will show up here.':'New games will appear here.';
+  all('[data-filter]').forEach(button=>{
+    const active=button.dataset.filter===filter;
+    button.classList.toggle('selected',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+}
+games.forEach(gameCard);
+all('[data-filter]').forEach(button=>button.onclick=()=>{filter=button.dataset.filter;library()});
+$('#search').oninput=library;
+library();
+async function launchGame(game){
+  open('player');$('#context').textContent=game.title;
+  $('#player-title').textContent=game.title;
+  $('#player').setAttribute('aria-label',game.title+' player');
+  const body=$('#player-body');
+  if(launchedId===game.id&&body.querySelector('iframe'))return;
+  if(launchedId&&launchedId!==game.id)await leaveGameDisplay();
+  launchedId=game.id;
+  const token=++loadId;
+  body.textContent='Loading '+game.title+'…';
+  try{
+    const response=await fetch(new URL('index.html',game.base));
+    if(!response.ok)throw Error('Could not load game');
+    const html=(await response.text()).replace('<head>','<head><base href="'+game.base+'">');
+    if(token!==loadId)return;
+    const frame=element('iframe',{title:game.title,allow:"fullscreen 'none'; autoplay"});
+    frame.addEventListener('load',()=>{
+      try{
+        wireGameDisplay(frame);
+        frame.contentDocument.addEventListener('keydown',e=>{
+          if(e.code!=='KeyF'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+          e.preventDefault();e.stopImmediatePropagation();
+        },true);
+      }catch{}
+    });
+    frame.srcdoc=html;
+    body.replaceChildren(frame);
+    played[game.id]=Date.now();
+    save();library();
+  }catch{
+    if(token===loadId)body.textContent='Could not load '+game.title+'. Close this window and try Play again.';
+  }
+}
 
 // Orbit owns game fullscreen so a tap and a hold are distinct.
 const playerWindow=$('#player'), displayHint=$('#player-display-hint');

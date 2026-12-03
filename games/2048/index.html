@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Slide numbered tiles, merge matching pairs, and reach 2048.">
+<title>2048 | Orbit</title>
+<style>
+:root{color-scheme:light;--paper:#f6efe2;--ink:#4c392c;--soft:#705947;--accent:#623d2e;--light:#fdf7eb;--frame:#a47a5a;--well:#cfb296;--font:system-ui,sans-serif;font:15px/1.4 var(--font)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 8%,#fff8ea,var(--paper) 67%,#f0e4d1);color:var(--ink)}
+button{cursor:pointer;border:0;border-radius:5px;background:var(--accent);color:#fffaf2;font:750 .82rem var(--font);min-height:44px;padding:0 12px}button:hover{background:#794735}button:focus-visible,.board:focus-visible{outline:2px solid #975521;outline-offset:4px}
+main{width:min(460px,calc(100% - 34px),max(236px,calc(100dvh - 178px)));margin:0 auto;padding:18px 0 12px}
+.header{display:flex;align-items:end;justify-content:space-between;gap:8px}.title{display:grid;gap:3px}.tag{color:var(--soft);font-size:.58rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase;margin:0}h1{font-size:clamp(2.8rem,10vmin,5.5rem);font-weight:880;letter-spacing:-.085em;line-height:.83;margin:0 0 5px}
+.stats{display:flex;gap:6px}.stats div{text-align:center;background:#eadac2;border:1px solid #e4cfb2;border-radius:6px;padding:5px 6px;min-width:51px}.stats span{display:block;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);font-weight:800}.stats strong{display:block;font-variant-numeric:tabular-nums;font-size:1.03rem;line-height:1.1}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 9px}.goal{margin:0;color:var(--soft);font-size:.78rem;line-height:1.25}.goal b{color:var(--ink)}
+.board{position:relative;aspect-ratio:1;width:100%;background:var(--frame);border-radius:9px;box-shadow:0 4px 0 #845d44,inset 0 1px 0 #ddbb96;touch-action:none;user-select:none;--gap:clamp(5px,1.8vmin,10px)}
+.layer{position:absolute;inset:var(--gap);pointer-events:none;--unit:calc((100% - 3 * var(--gap)) / 4);--step:calc(var(--unit) + var(--gap))}
+.cell,.tile{position:absolute;left:calc(var(--step) * var(--x));top:calc(var(--step) * var(--y));width:var(--unit);height:var(--unit);border-radius:5px}
+.cell{background:var(--well);box-shadow:inset 0 1px #8c624544}
+.tile{display:grid;place-items:center;background:#634b65;color:#fff9ee;box-shadow:inset 0 1px #fff5,inset 0 -2px #5e362b43;font-size:clamp(1rem,6vmin,2.22rem);font-weight:870;line-height:1;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.04em}
+.tile[data-digits="4"]{font-size:clamp(.92rem,4.8vmin,1.77rem)}.tile[data-digits="5"],.tile[data-digits="6"]{font-size:clamp(.73rem,3.55vmin,1.26rem)}
+.tile[data-value="2"]{background:#f1e2c9;color:#503a2a}.tile[data-value="4"]{background:#f1d7a7;color:#503a2a}.tile[data-value="8"]{background:#efa061;color:#4e2c1e}.tile[data-value="16"]{background:#d37350;color:#331d18}.tile[data-value="32"]{background:#bc5042;color:#fffaf1}.tile[data-value="64"]{background:#9d342d;color:#fffaf1}.tile[data-value="128"]{background:#ecbf65;color:#4e2e17}.tile[data-value="256"]{background:#dfa748;color:#41230f}.tile[data-value="512"]{background:#c5852c;color:#341c0b}.tile[data-value="1024"]{background:#aa681f;color:#fffaf1}.tile[data-value="2048"]{background:#874d17;color:#fff6dc}
+.tile.slide{transition:transform 105ms cubic-bezier(.18,.7,.32,1)}.tile.arrived{transform:translate(calc(var(--dx) * (100% + var(--gap))),calc(var(--dy) * (100% + var(--gap))))}
+.tile.born{animation:born .13s ease-out}.tile.merged{animation:merge .18s ease-out}@keyframes born{from{transform:scale(.4);opacity:.4}}@keyframes merge{40%{transform:scale(1.11);filter:brightness(1.09)}}
+.end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:12px;text-align:center;background:#f8ede1f2;border:1px solid #b99c83;border-radius:inherit}.end[hidden]{display:none}.end h2{font-size:clamp(1.65rem,7vmin,2.7rem);line-height:1;letter-spacing:-.06em;margin:0}.end p{margin:0 0 7px;color:var(--soft);font-size:.84rem}
+.hint{margin:9px 0 0;text-align:center;color:var(--soft);font-size:.73rem}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:580px){main{padding-top:11px}.toolbar{margin:5px 0 7px}.toolbar button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.tile.slide{transition:none}.tile.born,.tile.merged{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="header">
+<div class="title"><p class="tag">Orbit Library / Puzzle</p><h1>2048</h1></div>
+<div class="stats"><div><span>Score</span><strong id="score">0</strong></div><div><span>Best</span><strong id="best">0</strong></div></div>
+</div>
+<div class="toolbar"><p class="goal">Slide and merge matching tiles.<br>Build the <b>2048</b> tile.</p><button id="new" type="button">New game</button></div>
+<div id="board" class="board" tabindex="0" aria-label="2048 board" aria-describedby="hint">
+<div id="wells" class="layer" aria-hidden="true"></div><div id="tiles" class="layer" aria-hidden="true"></div>
+<div id="end" class="end" hidden><h2 id="result"></h2><p id="resultNote"></p><button id="continue" type="button"></button></div>
+</div>
+<p id="hint" class="hint">Arrow keys or swipe in any direction</p>
+<p id="boardText" class="sr" aria-label="Current board"></p>
+<p id="announcement" class="sr" role="status" aria-live="polite"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), board=$('board'),tiles=$('tiles'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const key='orbit-2048-v1', size=4, empty=()=>Array(16).fill(0);
+let grid=empty(), score=0, best=0, reached=false, keepPlaying=false, gesture=null, settle=0, moveRevision=0;
+function read(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+function save(){try{localStorage.setItem(key,JSON.stringify({grid,score,best,reached,keepPlaying}))}catch{}}
+function amount(n){return Number.isSafeInteger(n)&&n>=0?n:0;}
+function position(e,i){e.style.setProperty('--x',i%4);e.style.setProperty('--y',i>>2);}
+for(let i=0;i<16;i++){const e=document.createElement('span');e.className='cell';position(e,i);$('wells').append(e);}
+function addTile(){
+ const blank=grid.flatMap((n,i)=>n?[]:[i]);
+ if(!blank.length)return -1;
+ const i=blank[Math.floor(Math.random()*blank.length)];
+ grid[i]=Math.random()<.9?2:4;
+ return i;
+}
+function slide(values,dir){
+ const next=empty(), tracks=[], merged=[];
+ let gain=0;
+ for(let axis=0;axis<size;axis++){
+  const sorted=Array.from({length:size},(_,j)=>dir==='left'?axis*4+j:dir==='right'?axis*4+3-j:dir==='up'?j*4+axis:(3-j)*4+axis);
+  const pieces=sorted.filter(i=>values[i]);
+  for(let read=0,write=0;read<pieces.length;read++,write++){
+   const from=pieces[read], to=sorted[write], value=values[from];
+   tracks.push({from,to,value});
+   if(read+1<pieces.length&&values[pieces[read+1]]===value){
+    tracks.push({from:pieces[++read],to,value});
+    next[to]=value*2;gain+=next[to];merged.push(to);
+   }else next[to]=value;
+  }
+ }
+ return {next,gain,tracks,merged,changed:next.some((v,i)=>v!==values[i])};
+}
+function stuck(){
+ return !grid.includes(0)&&grid.every((v,i)=>(i%4===3||v!==grid[i+1])&&(i>=12||v!==grid[i+4]));
+}
+function tile(value,i,mode=''){
+ const e=document.createElement('span');e.className='tile'+(mode?' '+mode:'');e.textContent=value;
+ e.dataset.value=value;e.dataset.digits=String(value).length;e.dataset.index=i;position(e,i);return e;
+}
+function finishFrame(merged=[],born=-1){
+ const fragment=document.createDocumentFragment();
+ grid.forEach((n,i)=>{if(n)fragment.append(tile(n,i,reduced.matches?'':i===born?'born':merged.includes(i)?'merged':''));});
+ tiles.replaceChildren(fragment);
+}
+function updateBoard(){
+ $('score').textContent=score.toLocaleString();$('best').textContent=best.toLocaleString();
+ $('boardText').textContent=Array.from({length:4},(_,i)=>'Row '+(i+1)+': '+grid.slice(i*4,i*4+4).map(v=>v||'empty').join(', ')+'.').join(' ');
+ const win=reached&&!keepPlaying, lost=!win&&stuck(), end=$('end'), wasHidden=end.hidden;
+ end.hidden=!(win||lost);
+ if(win||lost){
+  $('result').textContent=win?'You reached 2048!':'No moves left';
+  $('resultNote').textContent=win?'Keep merging to see how high you can go.':'Final score: '+score.toLocaleString();
+  $('continue').textContent=win?'Keep playing':'Try again';
+  if(wasHidden)$('continue').focus();
+ }
+}
+function animateMove(tracks,merged,born){
+ clearTimeout(settle);const token=++moveRevision;
+ if(reduced.matches){finishFrame(merged,born);return;}
+ const fragment=document.createDocumentFragment(), moving=[];
+ for(const t of tracks){
+  const e=tile(t.value,t.from,'slide');
+  e.style.setProperty('--dx',t.to%4-t.from%4);e.style.setProperty('--dy',(t.to>>2)-(t.from>>2));
+  moving.push(e);fragment.append(e);
+ }
+ tiles.replaceChildren(fragment);
+ void tiles.offsetWidth;
+ moving.forEach(e=>e.classList.add('arrived'));
+ settle=setTimeout(()=>{if(token===moveRevision)finishFrame(merged,born);},112);
+}
+function move(dir){
+ if((reached&&!keepPlaying)||stuck())return false;
+ const m=slide(grid,dir);
+ if(!m.changed)return false;
+ grid=m.next;score+=m.gain;best=Math.max(best,score);
+ if(grid.includes(2048))reached=true;
+ const born=addTile();
+ animateMove(m.tracks,m.merged,born);
+ save();updateBoard();
+ if(m.gain)$('announcement').textContent='Merged. Score '+score+'.';
+ return true;
+}
+function start(focus=false){
+ ++moveRevision;clearTimeout(settle);
+ grid=empty();score=0;reached=false;keepPlaying=false;addTile();addTile();finishFrame();save();updateBoard();
+ if(focus)board.focus({preventScroll:true});
+}
+const controls={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'};
+document.addEventListener('keydown',e=>{
+ const dir=controls[e.key]||controls[e.key.toLowerCase()];
+ if(!dir||e.ctrlKey||e.metaKey||e.altKey)return;
+ e.preventDefault();move(dir);
+});
+board.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('button')||!$('end').hidden)return;
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY};
+ board.setPointerCapture(e.pointerId);
+});
+board.addEventListener('pointerup',e=>{
+ if(gesture?.id!==e.pointerId)return;
+ const x=e.clientX-gesture.x,y=e.clientY-gesture.y;gesture=null;
+ if(Math.max(Math.abs(x),Math.abs(y))<18)return;
+ move(Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down'));
+});
+for(const type of ['pointercancel','lostpointercapture'])board.addEventListener(type,e=>{if(gesture?.id===e.pointerId)gesture=null;});
+$('new').onclick=()=>start(true);
+$('continue').onclick=()=>{
+ if(reached&&!keepPlaying){keepPlaying=true;save();updateBoard();if($('end').hidden)board.focus({preventScroll:true});}
+ else start(true);
+};
+const old=read();
+best=amount(old.best);
+if(Array.isArray(old.grid)&&old.grid.length===16&&old.grid.some(Boolean)&&old.grid.every(v=>v===0||Number.isSafeInteger(v)&&v>=2&&Number.isInteger(Math.log2(v)))){
+ grid=old.grid.slice();score=amount(old.score);best=Math.max(best,score);reached=old.reached===true||grid.some(n=>n>=2048);keepPlaying=old.keepPlaying===true;
+ finishFrame();updateBoard();
+}else start();
+</script>
+</body>
+</html>
