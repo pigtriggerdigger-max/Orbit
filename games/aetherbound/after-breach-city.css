@@ -1,0 +1,48 @@
+.city-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  color: #eddbc0;
+  font-family: Georgia, serif;
+}
+.city-heading {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: .65rem .85rem;
+  background: rgb(18 27 29 / .9);
+  border-left: 2px solid #bc996c;
+}
+.city-heading h1 { font-size: clamp(1.15rem, 3vw, 1.65rem); margin: .25rem 0; font-weight: normal; }
+.city-heading p { margin: 0; font-size: .8rem; color: #cdbfa7; }
+.city-heading small { font-size: .72rem; color: #ddba86; }
+.city-return, .city-entry {
+  padding: .55rem .85rem;
+  color: #f0dbb7;
+  background: #182423;
+  border: 1px solid #9d825e;
+  font: .95rem Georgia, serif;
+  cursor: pointer;
+}
+.city-return:hover, .city-entry:hover { background: #4b4030; }
+.city-return:focus-visible, .city-entry:focus-visible { outline: 2px solid #f0d29d; outline-offset: 3px; }
+.city-return { position: absolute; top: 1rem; right: 2.5rem; pointer-events: auto; }
+.city-entry { position: absolute; top: 4.15rem; right: 1.25rem; z-index: 3; }
+.in-capital #shard-status { display: none; }
+.in-capital [data-touch="s"],
+.in-capital [data-touch="e"],
+.in-capital [data-touch="arrowdown"],
+.in-capital [data-touch="/"] { display: none; }
+.city-discovery {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  translate: -50% 0;
+  width: min(28rem, 75vw);
+  background: rgb(18 28 30 / .94);
+  border: 1px solid #938060;
+  padding: .75rem 1rem;
+}
+.city-discovery strong { color: #e2bd85; font-weight: normal; }
+.city-discovery p { margin: .35rem 0 0; line-height: 1.4; }
