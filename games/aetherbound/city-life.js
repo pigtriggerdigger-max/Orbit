@@ -245,9 +245,11 @@ export function addCityLife(scene) {
     for (let i = 0; i < people.length; i++) {
       const actor = people[i];
       const route = routeAt(actor, time);
+      if(i===2&&(scene.cityNight??0)>.65){actor.load=null;actor.coat=0x536b75;}else{actor.load=WALKERS[i].load;actor.coat=actor.color;}
       actor.x = route.x;
       actor.graphics.clear();
       drawPerson(actor.graphics, actor, time, motion && route.walking, route.dir);
+      if(i===2&&(scene.cityNight??0)>.65)lantern(actor.graphics,actor.x+16,647,0,time,motion);
     }
 
     wind.clear();
@@ -273,6 +275,7 @@ export function addCityLife(scene) {
     const drift = motion ? Math.sin(time * .0005) * 22 : 0;
     drawBoat(boats, 2510 + drift, 778, .2, time, motion, 1);
     drawBoat(boats, 2940 - drift * .7, 807, 1.4, time, motion, -1);
+    if((scene.cityNight??0)>.65){lantern(boats,2510+drift,744,0,time,motion);lantern(boats,2940-drift*.7,773,1,time,motion);}
   };
 
   draw(0);

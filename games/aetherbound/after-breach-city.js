@@ -1,3 +1,5 @@
+import { ledger, saveLedger } from './capital-ledger.js';
+import { addCapitalCycle } from './capital-cycle.js';
 import { addCityLife } from './city-life.js';
 
 const WIDTH = 5760;
@@ -174,7 +176,9 @@ export function makeCityScene(Phaser) {
       this.card=this.overlay.querySelector('.city-discovery');
       this.activeDistrict=null;
       this.activeSite=null;
-      this.discovered=new Set();
+      this.discovered=new Set(ledger.landmarks);
+      this.solo=false;this.controlled=0;
+      const mode=document.createElement("button");mode.className="city-mode";mode.textContent="Co-op · switch to Solo";this.overlay.append(mode);mode.onclick=()=>{this.solo=!this.solo;mode.textContent=this.solo?"Solo · Tab swaps wardens · switch to Co-op":"Co-op · switch to Solo";this.inputKeys.clear();};
       this.inputKeys=new Set();
       this.jumpQueue=[0,0];
       this.coyote=[0,0];
@@ -185,6 +189,8 @@ export function makeCityScene(Phaser) {
       this.motionChange=syncMotion;
       this.reducedMotion.addEventListener?.('change',this.motionChange);
       this.cityLife=addCityLife(this);
+      this.cycle=addCapitalCycle(this);
+      if(Array.isArray(ledger.positions)&&ledger.positions.length===2)ledger.positions.forEach((p,i)=>{if(Number.isFinite(p.x)&&Number.isFinite(p.y))this.heroes[i].setPosition(Phaser.Math.Clamp(p.x,40,WIDTH-40),Phaser.Math.Clamp(p.y,100,650));});
       const leave=()=>{
         if (!this.sys.isActive())return;
         this.scene.start('duo',{playing:false});
@@ -193,11 +199,13 @@ export function makeCityScene(Phaser) {
       const press=(key,down)=>{
         if(down){
           this.inputKeys.add(key);
-          if(key==='w'||key==='arrowup')this.jumpQueue[key==='w'?0:1]=130;
+          if(key==='w'||key==='arrowup')this.jumpQueue[this.solo?this.controlled:key==='w'?0:1]=130;
         }else this.inputKeys.delete(key);
       };
       const keydown=event=>{
         const key=event.key.toLowerCase();
+        if(this.journalOpen)return;
+        if(key==='tab'&&this.solo){event.preventDefault();this.controlled=1-this.controlled;this.inputKeys.clear();return;}
         if(key==='escape'){event.preventDefault();leave();return;}
         if(!['a','d','w','arrowleft','arrowright','arrowup'].includes(key))return;
         event.preventDefault();
@@ -217,7 +225,8 @@ export function makeCityScene(Phaser) {
         window.removeEventListener('duo-touch',touch);
         window.removeEventListener('blur',blur);
         this.reducedMotion.removeEventListener?.('change',this.motionChange);
-        this.cityLife.destroy();
+        ledger.positions=this.heroes.map(h=>({x:h.x,y:h.y}));saveLedger();
+        this.cycle.destroy();this.cityLife.destroy();
         root.classList.remove('in-capital');
         this.overlay.remove();
       });
@@ -232,9 +241,11 @@ export function makeCityScene(Phaser) {
     }
 
     update(_time,delta) {
+      if(this.journalOpen){this.heroes.forEach(h=>h.setVelocity(0,0));return;}
       const dt=Math.min(delta,40);
+      this.cycle.update(dt);
       this.heroes.forEach((hero,i)=>{
-        const [left,right]=i?['arrowleft','arrowright']:['a','d'];
+        const [left,right]=this.solo?i===this.controlled?['a','d']:['none','none']:i?['arrowleft','arrowright']:['a','d'];
         const direction=Number(this.inputKeys.has(right))-Number(this.inputKeys.has(left));
         const grounded=hero.body.blocked.down||hero.body.touching.down;
         this.coyote[i]=grounded?95:Math.max(0,this.coyote[i]-dt);
@@ -268,6 +279,7 @@ export function makeCityScene(Phaser) {
         this.card.hidden=!near;
         if(near){
           this.discovered.add(near.name);
+          ledger.landmarks=[...this.discovered];saveLedger();
           this.card.querySelector('strong').textContent=near.label;
           this.card.querySelector('p').textContent=near.line;
           this.showDistrict(district);
