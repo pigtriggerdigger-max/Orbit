@@ -154,7 +154,6 @@ async function launchGame(game){
   }
 }
 
-$('#orbit-karts').onclick=()=>void launchGame(games.find(game=>game.embeddedKarts));
 if(/^[a-f0-9]{24}$/.test(new URLSearchParams(location.hash.slice(1)).get('relay')||'')){
   const karts=games.find(game=>game.embeddedKarts);
   if(karts)void launchGame(karts);
