@@ -1,0 +1,5 @@
+# Battle Karts on Orbit
+
+Practice runs entirely in the browser. Private rooms use WebRTC and run on the host's device; leave the host tab open and preferably in the foreground. Each guest needs a separate invite/reply and should join before the host starts. Only accept codes from people you intend to play with. Codes contain connection details. STUN assists with peer discovery; there is no game relay, so some NAT or firewall combinations cannot connect.
+
+The static game and its Worker use relative paths and work under the Orbit GitHub Pages subpath. On opening Practice or hosting a private room, the browser worker uses the same game rules as the local Node version.

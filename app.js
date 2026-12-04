@@ -1,6 +1,11 @@
 const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);const base='https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@f1fc000da42aa2b7532b26a395abc795cf8e718e/games/aetherbound/';let prefs={};try{prefs=JSON.parse(localStorage.getItem('orbit-os')||'{}')}catch{}const save=()=>{try{localStorage.setItem('orbit-os',JSON.stringify(prefs))}catch{}};let z=20;function open(id){const w=$('#'+id);w.hidden=false;w.style.zIndex=++z;$('#context').textContent=id==='player'?'Aetherbound':id[0].toUpperCase()+id.slice(1)}function home(){pauseHiddenArcade();all('.window').forEach(w=>w.hidden=true);$('#context').textContent='Desktop'}all('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));all('[data-home]').forEach(b=>b.onclick=home);all('[data-close],[data-minimize]').forEach(b=>b.onclick=()=>{$('#'+(b.dataset.close||b.dataset.minimize)).hidden=true;if((b.dataset.close||b.dataset.minimize)==='player'){pauseHiddenArcade();void leaveGameDisplay();}if(b.dataset.close==='player'){++loadId;launchedId=null;$('#player-body').replaceChildren()}});all('[data-maximize]').forEach(b=>b.onclick=async()=>{const w=$('#'+b.dataset.maximize);if(w.id==='player'){await toggleGameDisplay();return}try{if(document.fullscreenElement===w)await document.exitFullscreen();else await w.requestFullscreen()}catch{w.classList.toggle('maximized')}});all('.window').forEach(w=>{w.onpointerdown=()=>w.style.zIndex=++z;const bar=w.querySelector('.titlebar');bar.onpointerdown=e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<700)return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=e=>{w.style.left=Math.max(0,Math.min(innerWidth-100,e.clientX-dx))+'px';w.style.top=Math.max(52,Math.min(innerHeight-140,e.clientY-dy))+'px'};bar.onpointerup=()=>bar.onpointermove=null}});function tick(){const d=new Date();$('#clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:!prefs.hour24}).format(d);$('#bar-clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(d);$('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(d)}tick();setInterval(tick,1000);$('#name').value=prefs.name||'';function greet(){$('#greeting').textContent=prefs.name?'Welcome back, '+prefs.name:'Welcome back'}greet();$('#profile-form').onsubmit=e=>{e.preventDefault();prefs.name=$('#name').value.trim();save();greet();$('#save-note').textContent='Saved'};$('#motion').checked=prefs.motion!==false;$('#desktop').classList.toggle('paused',prefs.motion===false);$('#motion').onchange=e=>{prefs.motion=e.target.checked;save();$('#desktop').classList.toggle('paused',!prefs.motion)};$('#clock-format').checked=!!prefs.hour24;$('#clock-format').onchange=e=>{prefs.hour24=e.target.checked;save();tick()};$('#fullscreen').onclick=()=>{const root=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen().catch(()=>{})};
 // A new game is a catalog entry, not a layout change.
 const games=[{
+  id:'battle-karts',title:'Battle Karts',genre:'Kart battle',
+  mode:'Practice or 2-8 online',base:new URL('./games/battle-karts/',location.href).href,cover:'cover.jpg',externalGame:true,
+  description:'Wreck the Palm Point boardwalk, throw pianos, and dodge the runaway Ferris wheel in private rooms.',
+  controls:'Drive with WASD, arrow keys, or touch. Host your own private room or join a friend.'
+},{
   id:'aetherbound',title:'Aetherbound',genre:'Puzzle platformer',
   mode:'Solo or local co-op',base,cover:'cover.jpg',
   description:'Guide two elemental allies through 60 trials, solving puzzles and taking on guardians in the Sunken Aqueduct.',
@@ -123,6 +128,14 @@ async function launchGame(game){
   const token=++loadId;
   body.textContent='Loading '+game.title+'…';
   try{
+    if(game.externalGame){
+      const playUrl=location.hostname==='cdn.jsdelivr.net'
+        ? 'https://pigtriggerdigger-max.github.io/Orbit/games/battle-karts/'
+        : new URL('index.html',game.base).href;
+      played[game.id]=Date.now();save();library();
+      window.location.assign(playUrl);
+      return;
+    }
     const response=await fetch(new URL('index.html',game.base));
     if(!response.ok)throw Error('Could not load game');
     const html=(await response.text()).replace('<head>','<head><base href="'+game.base+'">');
