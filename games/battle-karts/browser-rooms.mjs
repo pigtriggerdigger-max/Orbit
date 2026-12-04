@@ -1,4 +1,4 @@
-import {attachRelayHost,relayCode,relayGuestSocket} from './relay-transport.mjs';
+import {attachRelayHost,relayCode,relayGuestSocket} from './relay-transport.mjs?v=cdn1';
 import {RELAY_URL} from './relay-config.mjs';
 // A host's browser runs the same simulation as Practice. Only game packets cross WebRTC.
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};

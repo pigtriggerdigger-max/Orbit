@@ -15,7 +15,9 @@ function relayTarget(id,role){
  return u;
 }
 function inviteUrl(code){
- const u=new URL(location.href);u.search='';u.hash='relay='+code;
+ let href=location.href;
+ if(window.parent!==window){try{href=window.parent.location.href;}catch{}}
+ const u=new URL(href);u.search='';u.hash='relay='+code;
  return u.href;
 }
 export function attachRelayHost(local){

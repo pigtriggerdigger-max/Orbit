@@ -1,4 +1,4 @@
-import {browserRoomSocket, installRoomExchange} from './browser-rooms.mjs';
+import {browserRoomSocket, installRoomExchange} from './browser-rooms.mjs?v=cdn1';
 import {SHENANIGANS} from './shenanigans.mjs';
 import {createCrashReplay} from './crash-replay.mjs';
 import {mountCosmetics} from './cosmetics.mjs';
@@ -2303,7 +2303,10 @@ let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  $('start').onclick=$('rematch').onclick=()=>send({type:'start'});
  $('leave').onclick=()=>{const prev=ws;ws=null;prev?.close();you=room='';state=null;poseHistory.length=0;clockOffset=null;clear();clearDriftMarks();clearGiantBooms();crashReplay.ingest(null);syncDemolition(null);setMenuBusy(false);$('notice').textContent='';paintUI();$('practice').focus();};
  $('copy').onclick=()=>roomExchange.host(room);
- const relayInvite=new URLSearchParams(location.hash.slice(1)).get('relay');
+ setMenuBusy(false);$('notice').textContent='';
+ let inviteHash=location.hash;
+ if(window.parent!==window){try{inviteHash=window.parent.location.hash;}catch{}}
+ const relayInvite=new URLSearchParams(inviteHash.slice(1)).get('relay');
  if(/^[a-f0-9]{24}$/.test(relayInvite??''))roomExchange.join(()=>connect('join'),relayInvite);
  const requested=null;
  if(requested&&/^[A-F0-9]{6}$/i.test(requested)){$('code').value=requested.toUpperCase();showJoin(true,false);}

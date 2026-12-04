@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 [vars]
-GAME_ORIGINS = "https://pigtriggerdigger-max.github.io"
+GAME_ORIGINS = "https://pigtriggerdigger-max.github.io,https://cdn.jsdelivr.net"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

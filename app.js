@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);const 
 // A new game is a catalog entry, not a layout change.
 const games=[{
   id:'battle-karts',title:'Battle Karts',genre:'Kart battle',
-  mode:'Practice or 2-8 online',base:new URL('./games/battle-karts/',location.href).href,cover:'cover.jpg',externalGame:true,
+  mode:'Practice or 2-8 online',base:new URL('./games/battle-karts/',location.href).href,cover:'cover.jpg',embeddedKarts:true,
   description:'Wreck the Palm Point boardwalk, throw pianos, and dodge the runaway Ferris wheel in private rooms.',
   controls:'Drive with WASD, arrow keys, or touch. Host your own private room or join a friend.'
 },{
@@ -128,15 +128,9 @@ async function launchGame(game){
   const token=++loadId;
   body.textContent='Loading '+game.title+'…';
   try{
-    if(game.externalGame){
-      const playUrl=location.hostname==='cdn.jsdelivr.net'
-        ? 'https://pigtriggerdigger-max.github.io/Orbit/games/battle-karts/'
-        : new URL('index.html',game.base).href;
-      played[game.id]=Date.now();save();library();
-      window.location.assign(playUrl);
-      return;
-    }
-    const response=await fetch(new URL('index.html',game.base));
+    const url=new URL('index.html',game.base);
+    if(game.embeddedKarts)url.search='?v=cdn1';
+    const response=await fetch(url);
     if(!response.ok)throw Error('Could not load game');
     const html=(await response.text()).replace('<head>','<head><base href="'+game.base+'">');
     if(token!==loadId)return;
@@ -158,6 +152,12 @@ async function launchGame(game){
   }catch{
     if(token===loadId)body.textContent='Could not load '+game.title+'. Close this window and try Play again.';
   }
+}
+
+$('#orbit-karts').onclick=()=>void launchGame(games.find(game=>game.embeddedKarts));
+if(/^[a-f0-9]{24}$/.test(new URLSearchParams(location.hash.slice(1)).get('relay')||'')){
+  const karts=games.find(game=>game.embeddedKarts);
+  if(karts)void launchGame(karts);
 }
 
 // Orbit owns game fullscreen so a tap and a hold are distinct.
