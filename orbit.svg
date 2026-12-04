@@ -147,6 +147,12 @@ const games=[{
   description:'Guide a cartoon snake around the orchard, gobble apples, and see how long you can grow without hitting a wall or your own tail.',
   controls:'Use arrow keys, WASD, or swipe across the orchard. Press P or tap Pause to take a break.'
 },{
+  id:'web-dashers',title:'Web Dashers',genre:'Rhythm platformer',
+  mode:'Solo',base:location.href,cover:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldlYiBEYXNoZXJzIj4KIDxkZWZzPjxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0zMiAwSDBWMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I4Zjc3YSIgb3BhY2l0eT0iLjE1Ii8+PC9wYXR0ZXJuPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzEwMjY0OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIxMGMzZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogPHBhdGggZmlsbD0idXJsKCNiZykiIGQ9Ik0wIDBoNjQwdjM2MEgweiIvPjxwYXRoIGZpbGw9InVybCgjZ3JpZCkiIGQ9Ik0wIDBoNjQwdjM2MEgweiIvPgogPHBhdGggZD0iTTI2IDI3OWg1ODhNMjYgMjkzaDU4OCIgc3Ryb2tlPSIjN2ZlMmVkIiBzdHJva2Utd2lkdGg9IjMiLz4KIDxnIGZpbGw9IiNmYzZjN2EiIHN0cm9rZT0iIzE5MGUzMyIgc3Ryb2tlLXdpZHRoPSI1Ij48cGF0aCBkPSJtNDA1IDI3NiAxOS0zNyAyMCAzN3oiLz48cGF0aCBkPSJtNDQ1IDI3NiAxOS0zNyAyMCAzN3oiLz48L2c+CiA8cGF0aCBkPSJtMjU4IDIzNyA0My0xOG0tNzIgNDMgNjQtMjhtLTIwIDM0IDM0LTE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNGZkOTMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTQgMjEzKSByb3RhdGUoLTIzKSI+PHJlY3QgeD0iLTMxIiB5PSItMzEiIHdpZHRoPSI2MiIgaGVpZ2h0PSI2MiIgcng9IjEwIiBmaWxsPSIjZDlmYTcyIiBzdHJva2U9IiMxODIzMzUiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0tMTMtN2g1bTE2IDBoNW0tMjIgMTdoMTgiIHN0cm9rZT0iIzE4MjMzNSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+CiA8dGV4dCB4PSIzMjAiIHk9IjEyMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2Y2ZmZlZCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iNTkiIGxldHRlci1zcGFjaW5nPSIzIj5XRUIgREFTSEVSUzwvdGV4dD4KIDx0ZXh0IHg9IjMyMCIgeT0iMzI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYThkOWRmIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjQiPlJIWVRITSBQTEFURk9STUVSPC90ZXh0Pgo8L3N2Zz4K',
+  externalFrame:'https://web-dashers.github.io/',
+  description:'Time your jumps to the beat in a fan-made Geometry Dash browser game by Web Dashers.',
+  controls:'Press Space, click, or tap to jump. This game runs on the Web Dashers site.'
+},{
   id:'minesweeper',title:'Minesweeper',genre:'Logic puzzle',
   mode:'Solo',base:new URL('./games/minesweeper/',location.href).href,cover:'cover.svg',
   description:'Use number clues to flag hidden mines and clear the field. Play Beginner, Intermediate, or Expert and beat your best time.',
@@ -247,6 +253,18 @@ async function launchGame(game){
   launchedId=game.id;
   const token=++loadId;
   body.textContent='Loading '+game.title+'…';
+  if(game.externalFrame){
+    const frame=element('iframe',{title:game.title,src:game.externalFrame,
+      sandbox:'allow-scripts allow-same-origin',allow:"fullscreen 'none'; autoplay",
+      referrerpolicy:'no-referrer'});
+    frame.addEventListener('load',()=>{
+      if(token===loadId&&!$('#player').hidden)frame.contentWindow?.focus();
+    },{once:true});
+    body.replaceChildren(frame);
+    played[game.id]=Date.now();
+    save();library();
+    return;
+  }
   try{
     const url=new URL('index.html',game.base);
     const response=await fetch(url);
@@ -280,11 +298,13 @@ const wiredGameViews=new WeakSet();
 let displayToken=0, displayWanted=false, nativeLock=false, escapePress=null, forwardedEscape=null;
 function clearGameEscape(){if(escapePress)clearTimeout(escapePress.timer);escapePress=null}
 function showGameDisplay(expanded){
+  const external=games.some(game=>game.id===launchedId&&game.externalFrame);
   if(!expanded)clearGameEscape();
   playerWindow.classList.toggle('game-expanded',expanded);
   displayButton.setAttribute('aria-pressed',String(expanded));
   displayButton.setAttribute('aria-label',expanded?'Exit fullscreen game':'Fullscreen game');
-  displayButton.title=expanded?'Exit fullscreen (hold Esc)':'Fullscreen game';
+  displayButton.title=expanded?(external?'Exit fullscreen':'Exit fullscreen (hold Esc)'):'Fullscreen game';
+  displayHint.textContent=external?'Use the top bar to exit':'Tap Esc for menu · Hold Esc to exit';
   displayHint.hidden=!expanded;
 }
 function unlockGameKeys(){if(nativeLock){navigator.keyboard?.unlock?.();nativeLock=false}}
@@ -298,6 +318,7 @@ async function enterGameDisplay(frame){
   const token=++displayToken;
   displayWanted=true;showGameDisplay(true);
   // The in-tab mode is the fallback whenever the browser cannot forward Escape.
+  if(games.some(game=>game.id===launchedId&&game.externalFrame))return;
   if(!navigator.keyboard?.lock||!document.fullscreenEnabled||!playerWindow.requestFullscreen)return;
   try{
     await playerWindow.requestFullscreen();
