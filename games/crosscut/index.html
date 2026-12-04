@@ -273,7 +273,7 @@ function fresh(){
  normalizeTheme();deal();note.textContent='Drag or tap a piece to start.';keep();render();
 }
 function validRun(v){
- return v&&Array.isArray(v.board)&&v.board.length===64&&v.board.every(n=>Number.isInteger(n)&&n>=0&&n<=themes[0].colors.length)&&Array.isArray(v.hand)&&v.hand.length===3&&v.hand.some(Boolean)&&v.hand.every(p=>p===null||Array.isArray(p)&&Number.isInteger(p[0])&&shapes[p[0]]&&Number.isInteger(p[1])&&p[1]>=1&&p[1]<=themes[0].colors.length)&&[v.hands,v.rng,v.combo].every(n=>Number.isSafeInteger(n)&&n>=0)&&scoreValue(v.score)!==null;
+ return v&&Array.isArray(v.board)&&v.board.length===64&&v.board.every(n=>Number.isInteger(n)&&n>=0&&n<=themes[0].colors.length)&&Array.isArray(v.hand)&&v.hand.length===3&&v.hand.some(Boolean)&&v.hand.every(p=>p===null||Array.isArray(p)&&shapes[p[0]]&&Number.isInteger(p[1])&&p[1]>=1&&p[1]<=themes[0].colors.length)&&[v.hands,v.rng,v.combo].every(n=>Number.isSafeInteger(n)&&n>=0)&&scoreValue(v.score)!==null;
 }
 function fit(board,p,x,y){
  if(!p)return null;
@@ -471,7 +471,7 @@ pieces.forEach((e,i)=>{
  });
  e.addEventListener('pointerup',ev=>{
   if(drag?.id!==ev.pointerId)return;
-  const moved=drag.moved||Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>6;drag=null;clearCarry();
+  const moved=drag.moved;drag=null;clearCarry();
   if(moved){const anchor=pointToAnchor(ev);if(anchor<0||!place(anchor))paint(-1);}
  });
  const abort=ev=>{if(drag?.id===ev.pointerId){drag=null;clearCarry();paint(-1);}};
@@ -480,8 +480,7 @@ pieces.forEach((e,i)=>{
 function focusCell(i){cells[cursor].tabIndex=-1;cursor=i;cells[i].tabIndex=0;cells[i].focus();paint(cursor);}
 cells.forEach((e,i)=>{
  e.addEventListener('click',()=>{
-  if(drag)return;
-  if(cursor!==i){cells[cursor].tabIndex=-1;cursor=i;e.tabIndex=0;}
+  cursor=i;
   if(selected<0){note.textContent='Choose a piece below first.';return;}
   place(i);
  });
@@ -496,7 +495,7 @@ cells.forEach((e,i)=>{
 boardEl.addEventListener('pointerleave',()=>{if(!drag)paint(-1);});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
- if(!drag&&['1','2','3'].includes(e.key)){const i=Number(e.key)-1;if(!pieces[i].disabled){e.preventDefault();choose(i);focusCell(cursor);}}
+ if(['1','2','3'].includes(e.key)){const i=Number(e.key)-1;if(!pieces[i].disabled){e.preventDefault();choose(i);focusCell(cursor);}}
  if(e.key==='Escape'&&selected>=0){selected=-1;drag=null;clearCarry();render();note.textContent='Selection cleared.';}
 });
 $('sound').onclick=()=>{sound=!sound;keep();render();if(sound)chime(0,false);};
