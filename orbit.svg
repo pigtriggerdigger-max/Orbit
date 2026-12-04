@@ -127,7 +127,7 @@
 // A new game is a catalog entry, not a layout change.
 const games=[{
   id:'battle-karts',title:'Battle Karts',genre:'Kart battle',
-  mode:'Practice or 2-8 online',base:new URL('./games/battle-karts/',location.href).href,cover:'cover.jpg',embeddedKarts:true,
+  mode:'Practice or 2-8 online',base:location.hostname==='cdn.jsdelivr.net' ? new URL('./games/battle-karts/',location.href.replace(/Orbit@[^/]+/,'Orbit@1e3d04289a8448a565c7fa8bcca47cb8a6e088d1')).href : new URL('./games/battle-karts/',location.href).href,cover:'cover.jpg',embeddedKarts:true,
   description:'Wreck the Palm Point boardwalk, throw pianos, and dodge the runaway Ferris wheel in private rooms.',
   controls:'Drive with WASD, arrow keys, or touch. Host your own private room or join a friend.'
 },{
