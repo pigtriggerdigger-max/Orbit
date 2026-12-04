@@ -53,7 +53,10 @@ function display(next){
 }
 function begin(move){
  if(mode!=='pause')reset();else {last=0;acc=0;previous=snake;oldDir=dir;}
- if(move)turn(move);
+ if(move==='left'&&mode!=='pause'){
+  snake=snake.map(([x,y])=>[N-1-x,y]);previous=snake;
+  apple=[N-1-apple[0],apple[1]];dir=oldDir='left';
+ }else if(move)turn(move);
  display('run');canvas.focus({preventScroll:true});
  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
@@ -186,9 +189,10 @@ canvas.addEventListener('pointerup',e=>{
  const x=e.clientX-gesture.x,y=e.clientY-gesture.y;gesture=null;
  if(Math.max(Math.abs(x),Math.abs(y))<14)return;
  const move=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
- if(mode==='ready')begin(move);else if(mode==='run')turn(move);
+ if(mode==='ready'||mode==='pause')begin(move);else if(mode==='run')turn(move);
 });
 for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(gesture?.id===e.pointerId)gesture=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause();});
+window.addEventListener('orbit:player-hidden',()=>{if(mode==='run')pause();});
 reset();display('ready');fit();new ResizeObserver(fit).observe(canvas);
 </script></body></html>

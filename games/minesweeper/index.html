@@ -141,7 +141,10 @@ function reveal(i){
 }
 function mark(i){
  if(state==='lost'||state==='won'||cells[i].open)return;
- const c=cells[i];c.flag=!c.flag;flags+=c.flag?1:-1;paint(i);hud();
+ const c=cells[i];
+ if(!c.flag&&flags>=mines){$('hint').textContent='All flags are in use. Unflag a square to move a flag.';return;}
+ c.flag=!c.flag;flags+=c.flag?1:-1;paint(i);hud();
+ if(c.flag===false&&$('hint').textContent.startsWith('All flags'))$('hint').textContent='A flag is available.';
 }
 function focusCell(i){
  if(!buttons[i])return;
@@ -151,7 +154,7 @@ const index=e=>e.target.closest?.('button[data-i]')?Number(e.target.closest('but
 grid.addEventListener('focusin',e=>{const i=index(e);if(i>=0&&i!==cursor){buttons[cursor].tabIndex=-1;cursor=i;buttons[i].tabIndex=0;}});
 grid.addEventListener('click',e=>{
  const i=index(e);if(i<0)return;
- if(skip?.i===i&&performance.now()<skip.until){skip=null;return;}
+ if(skip?.i===i&&performance.now()<skip.until&&e.detail!==0){skip=null;return;}
  if(flagMode||e.shiftKey)mark(i);else reveal(i);
 });
 grid.addEventListener('contextmenu',e=>{const i=index(e);if(i<0)return;e.preventDefault();if(e.pointerType==='touch'||skip?.i===i&&performance.now()<skip.until)return;mark(i);});
@@ -159,14 +162,14 @@ grid.addEventListener('pointerdown',e=>{
  const i=index(e);if(i<0||e.pointerType!=='touch'||!e.isPrimary)return;
  cancelPress();skip=null;const timer=setTimeout(()=>{mark(i);if(press)press.held=true;skip={i,until:Infinity};},400);press={id:e.pointerId,x:e.clientX,y:e.clientY,timer,held:false};
 });
-grid.addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)cancelPress();});
+grid.addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&!press.held&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)cancelPress();});
 for(const type of ['pointercancel','pointerup','lostpointercapture'])grid.addEventListener(type,e=>{if(press?.id===e.pointerId){if(press.held&&skip)skip.until=performance.now()+850;cancelPress();}});
 grid.addEventListener('keydown',e=>{
  const i=index(e);if(i<0||e.altKey||e.metaKey||e.ctrlKey)return;
  const x=i%cols,y=Math.floor(i/cols), k=e.key;
  const target={ArrowLeft:y*cols+Math.max(0,x-1),ArrowRight:y*cols+Math.min(cols-1,x+1),ArrowUp:Math.max(0,y-1)*cols+x,ArrowDown:Math.min(rows-1,y+1)*cols+x}[k];
  if(target!==undefined){e.preventDefault();focusCell(target);}
- else if(k.toLowerCase()==='f'){e.preventDefault();mark(i);}
+ else if(k.toLowerCase()==='f'){e.preventDefault();if(!e.repeat)mark(i);}
  else if(k==='Enter'&&cells[i].open){e.preventDefault();reveal(i);}
 });
 document.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{if(difficulty!==e.dataset.mode)newBoard(e.dataset.mode);});
