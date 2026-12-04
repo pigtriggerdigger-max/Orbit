@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);const base='https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@f1fc000da42aa2b7532b26a395abc795cf8e718e/games/aetherbound/';let prefs={};try{prefs=JSON.parse(localStorage.getItem('orbit-os')||'{}')}catch{}const save=()=>{try{localStorage.setItem('orbit-os',JSON.stringify(prefs))}catch{}};let z=20;function open(id){const w=$('#'+id);w.hidden=false;w.style.zIndex=++z;$('#context').textContent=id==='player'?'Aetherbound':id[0].toUpperCase()+id.slice(1)}function home(){pauseHiddenArcade();all('.window').forEach(w=>w.hidden=true);$('#context').textContent='Desktop'}all('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));all('[data-home]').forEach(b=>b.onclick=home);all('[data-close],[data-minimize]').forEach(b=>b.onclick=()=>{$('#'+(b.dataset.close||b.dataset.minimize)).hidden=true;if((b.dataset.close||b.dataset.minimize)==='player'){pauseHiddenArcade();void leaveGameDisplay();}if(b.dataset.close==='player'){++loadId;launchedId=null;$('#player-body').replaceChildren()}});all('[data-maximize]').forEach(b=>b.onclick=async()=>{const w=$('#'+b.dataset.maximize);if(w.id==='player'){await toggleGameDisplay();return}try{if(document.fullscreenElement===w)await document.exitFullscreen();else await w.requestFullscreen()}catch{w.classList.toggle('maximized')}});all('.window').forEach(w=>{w.onpointerdown=()=>w.style.zIndex=++z;const bar=w.querySelector('.titlebar');bar.onpointerdown=e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<700)return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=e=>{w.style.left=Math.max(0,Math.min(innerWidth-100,e.clientX-dx))+'px';w.style.top=Math.max(52,Math.min(innerHeight-140,e.clientY-dy))+'px'};bar.onpointerup=()=>bar.onpointermove=null}});function tick(){const d=new Date();$('#clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:!prefs.hour24}).format(d);$('#bar-clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(d);$('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(d)}tick();setInterval(tick,1000);$('#name').value=prefs.name||'';function greet(){$('#greeting').textContent=prefs.name?'Welcome back, '+prefs.name:'Welcome back'}greet();$('#profile-form').onsubmit=e=>{e.preventDefault();prefs.name=$('#name').value.trim();save();greet();$('#save-note').textContent='Saved'};$('#motion').checked=prefs.motion!==false;$('#desktop').classList.toggle('paused',prefs.motion===false);$('#motion').onchange=e=>{prefs.motion=e.target.checked;save();$('#desktop').classList.toggle('paused',!prefs.motion)};$('#clock-format').checked=!!prefs.hour24;$('#clock-format').onchange=e=>{prefs.hour24=e.target.checked;save();tick()};$('#fullscreen').onclick=()=>{const root=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen().catch(()=>{})};
+const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);const base='https://cdn.jsdelivr.net/gh/pigtriggerdigger-max/Orbit@f1fc000da42aa2b7532b26a395abc795cf8e718e/games/aetherbound/';let prefs={};try{prefs=JSON.parse(localStorage.getItem('orbit-os')||'{}')}catch{}const save=()=>{try{localStorage.setItem('orbit-os',JSON.stringify(prefs))}catch{}};let z=20;function open(id){const w=$('#'+id);w.hidden=false;w.style.zIndex=++z;$('#context').textContent=id==='player'?'Aetherbound':id[0].toUpperCase()+id.slice(1)}function home(){pauseHiddenArcade();if(activeExternalGame()){unloadGame();void leaveGameDisplay();}all('.window').forEach(w=>w.hidden=true);$('#context').textContent='Desktop'}all('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));all('[data-home]').forEach(b=>b.onclick=home);all('[data-close],[data-minimize]').forEach(b=>b.onclick=()=>{$('#'+(b.dataset.close||b.dataset.minimize)).hidden=true;if((b.dataset.close||b.dataset.minimize)==='player'){pauseHiddenArcade();void leaveGameDisplay();}if(b.dataset.close==='player'||(b.dataset.minimize==='player'&&activeExternalGame()))unloadGame();});all('[data-maximize]').forEach(b=>b.onclick=async()=>{const w=$('#'+b.dataset.maximize);if(w.id==='player'){await toggleGameDisplay();return}try{if(document.fullscreenElement===w)await document.exitFullscreen();else await w.requestFullscreen()}catch{w.classList.toggle('maximized')}});all('.window').forEach(w=>{w.onpointerdown=()=>w.style.zIndex=++z;const bar=w.querySelector('.titlebar');bar.onpointerdown=e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<700)return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=e=>{w.style.left=Math.max(0,Math.min(innerWidth-100,e.clientX-dx))+'px';w.style.top=Math.max(52,Math.min(innerHeight-140,e.clientY-dy))+'px'};bar.onpointerup=()=>bar.onpointermove=null}});function tick(){const d=new Date();$('#clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:!prefs.hour24}).format(d);$('#bar-clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(d);$('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(d)}tick();setInterval(tick,1000);$('#name').value=prefs.name||'';function greet(){$('#greeting').textContent=prefs.name?'Welcome back, '+prefs.name:'Welcome back'}greet();$('#profile-form').onsubmit=e=>{e.preventDefault();prefs.name=$('#name').value.trim();save();greet();$('#save-note').textContent='Saved'};$('#motion').checked=prefs.motion!==false;$('#desktop').classList.toggle('paused',prefs.motion===false);$('#motion').onchange=e=>{prefs.motion=e.target.checked;save();$('#desktop').classList.toggle('paused',!prefs.motion)};$('#clock-format').checked=!!prefs.hour24;$('#clock-format').onchange=e=>{prefs.hour24=e.target.checked;save();tick()};$('#fullscreen').onclick=()=>{const root=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen().catch(()=>{})};
 // A new game is a catalog entry, not a layout change.
 const games=[{
   id:'aetherbound',title:'Aetherbound',genre:'Puzzle platformer',
@@ -113,6 +113,10 @@ games.forEach(gameCard);
 all('[data-filter]').forEach(button=>button.onclick=()=>{filter=button.dataset.filter;library()});
 $('#search').oninput=library;
 library();
+function activeExternalGame(){
+  return games.some(game=>game.id===launchedId&&game.externalFrame);
+}
+function unloadGame(){++loadId;launchedId=null;$('#player-body').replaceChildren()}
 function pauseHiddenArcade(){
   if(launchedId!=='snake')return;
   const view=$('#player-body iframe')?.contentWindow;
@@ -121,6 +125,9 @@ function pauseHiddenArcade(){
 async function launchGame(game){
   open('player');$('#context').textContent=game.title;
   $('#player-title').textContent=game.title;
+  const minimize=$('[data-minimize="player"]');
+  minimize.title=game.externalFrame?'Stop the current run and minimize':'Minimize game';
+  minimize.setAttribute('aria-label',game.externalFrame?'Stop and minimize '+game.title:'Minimize game');
   $('#player').setAttribute('aria-label',game.title+' player');
   const body=$('#player-body');
   if(launchedId===game.id&&body.querySelector('iframe')){if(game.id!=='aetherbound')body.querySelector('iframe').contentWindow?.focus();return;}
@@ -130,7 +137,7 @@ async function launchGame(game){
   body.textContent='Loading '+game.title+'…';
   if(game.externalFrame){
     const frame=element('iframe',{title:game.title,src:game.externalFrame,
-      sandbox:'allow-scripts allow-same-origin',allow:"fullscreen 'none'; autoplay",
+      sandbox:'allow-scripts allow-same-origin',allow:"fullscreen 'src'; autoplay",
       referrerpolicy:'no-referrer'});
     frame.addEventListener('load',()=>{
       if(token===loadId&&!$('#player').hidden)frame.contentWindow?.focus();
@@ -173,7 +180,7 @@ const wiredGameViews=new WeakSet();
 let displayToken=0, displayWanted=false, nativeLock=false, escapePress=null, forwardedEscape=null;
 function clearGameEscape(){if(escapePress)clearTimeout(escapePress.timer);escapePress=null}
 function showGameDisplay(expanded){
-  const external=games.some(game=>game.id===launchedId&&game.externalFrame);
+  const external=activeExternalGame();
   if(!expanded)clearGameEscape();
   playerWindow.classList.toggle('game-expanded',expanded);
   displayButton.setAttribute('aria-pressed',String(expanded));
@@ -193,7 +200,7 @@ async function enterGameDisplay(frame){
   const token=++displayToken;
   displayWanted=true;showGameDisplay(true);
   // The in-tab mode is the fallback whenever the browser cannot forward Escape.
-  if(games.some(game=>game.id===launchedId&&game.externalFrame))return;
+  if(activeExternalGame())return;
   if(!navigator.keyboard?.lock||!document.fullscreenEnabled||!playerWindow.requestFullscreen)return;
   try{
     await playerWindow.requestFullscreen();
