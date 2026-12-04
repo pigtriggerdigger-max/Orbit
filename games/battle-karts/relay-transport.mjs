@@ -20,7 +20,7 @@ function inviteUrl(code){
 }
 export function attachRelayHost(local){
  if(!RELAY_URL)return;
- let wire=null,enabled=false,lastState;
+ let wire=null,enabled=false,lastState,lastLobbyAt=-Infinity,lastStatus;
  const guests=new Set();
  const send=data=>{
   if(wire?.readyState===1&&wire.bufferedAmount<110000)wire.send(JSON.stringify(data));
@@ -28,7 +28,7 @@ export function attachRelayHost(local){
  local.relayOutput=(id,data)=>{
   if(!enabled||!guests.has(id))return;
   const out=packet(data);
-  if(out?.type==='state'){if(out.stamp===lastState)return;lastState=out.stamp;send({op:'game',all:true,data});}
+  if(out?.type==='state'){if(out.stamp===lastState)return;lastState=out.stamp;const going=out.status==='round';if(!going&&out.status===lastStatus&&out.stamp-lastLobbyAt<400)return;lastStatus=out.status;if(!going)lastLobbyAt=out.stamp;send({op:'game',all:true,data});}
   else send({op:'game',id,data});
  };
  local.addEventListener('close',()=>wire?.close());
