@@ -2303,7 +2303,9 @@ let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  $('start').onclick=$('rematch').onclick=()=>send({type:'start'});
  $('leave').onclick=()=>{const prev=ws;ws=null;prev?.close();you=room='';state=null;poseHistory.length=0;clockOffset=null;clear();clearDriftMarks();clearGiantBooms();crashReplay.ingest(null);syncDemolition(null);setMenuBusy(false);$('notice').textContent='';paintUI();$('practice').focus();};
  $('copy').onclick=()=>roomExchange.host(room);
- const requested=null; // Public Practice does not accept multiplayer invites.
+ const relayInvite=new URLSearchParams(location.hash.slice(1)).get('relay');
+ if(/^[a-f0-9]{24}$/.test(relayInvite??''))roomExchange.join(()=>connect('join'),relayInvite);
+ const requested=null;
  if(requested&&/^[A-F0-9]{6}$/i.test(requested)){$('code').value=requested.toUpperCase();showJoin(true,false);}
  if(reduced){$('motion').textContent='Motion low';$('motion').setAttribute('aria-pressed','true');}
  $('openControls').onclick=()=>{clear();$('controlsDialog').showModal();};

@@ -1,3 +1,4 @@
+import {attachRelayHost,relayCode,relayGuestSocket} from './relay-transport.mjs';
 // A host's browser runs the same simulation as Practice. Only game packets cross WebRTC.
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 const MAX_CODE=30000;
@@ -26,6 +27,7 @@ function localTransport(){
  const socket=new EventTarget(), guests=new Map();
  socket.readyState=0;
  socket.send=data=>worker.postMessage({peer:'local',data});
+ socket.relayInput=(peer,data)=>worker.postMessage(data===null?{peer,close:true}:{peer,data});
  socket.attach=(id,pc,channel)=>{
   const link={pc,channel};guests.set(id,link);
   const drop=()=>{if(guests.get(id)!==link)return;guests.delete(id);worker.postMessage({peer:id,close:true});pc.close();};
@@ -49,8 +51,12 @@ function localTransport(){
  worker.addEventListener('error',socket.close);
  worker.addEventListener('message',({data})=>{
   if(data.ready){socket.readyState=1;socket.dispatchEvent(new Event('open'));return;}
-  if(data.peer==='local')socket.dispatchEvent(new MessageEvent('message',{data:data.data}));
+  if(data.peer==='local'){
+   const inner=JSON.parse(data.data);if(inner.type==='joined')socket.roomCode=inner.code;
+   socket.dispatchEvent(new MessageEvent('message',{data:data.data}));
+  }
   else {
+   socket.relayOutput?.(data.peer,data.data);
    const channel=guests.get(data.peer)?.channel;
    if(channel?.readyState==='open'&&channel.bufferedAmount<100000)channel.send(data.data);
   }
@@ -60,7 +66,7 @@ function localTransport(){
 export function browserRoomSocket(type,exchange){
  if(type==='join')return exchange.takeGuest();
  const socket=localTransport();
- if(type==='create')exchange.setHost(socket);
+ if(type==='create'){exchange.setHost(socket);attachRelayHost(socket);}
  return socket;
 }
 export function installRoomExchange(){
@@ -83,6 +89,11 @@ export function installRoomExchange(){
   try{await navigator.clipboard.writeText($('Result').value);status('Code copied. Send it to the other player.');}
   catch{$('Result').focus();$('Result').select();status('Copy the selected code and send it to the other player.');}
  };
+ function directInvite(){
+  reset('Invite a friend','Make one direct invite per friend. They paste it into Join Room and give you a reply.','Paste your friend’s reply','Accept reply');
+  $('PasteLabel').hidden=$('Confirm').hidden=false;
+  $('Generate').textContent='Make a new invite';$('Generate').onclick=newOffer;$('Generate').hidden=false;show();void newOffer();
+ }
  async function newOffer(){
   if(!hostSocket||hostSocket.readyState!==1)return;
   if(hostSocket.guestCount()>=7){status('Your room is full.');return;}
@@ -116,6 +127,8 @@ export function installRoomExchange(){
   if(pending.channel.readyState==='open')opened();else pending.channel.addEventListener('open',opened,{once:true});
  }
  async function answer(){
+  const relay=relayCode($('Paste').value);
+  if(relay){if(guest)guest.close();guest=relayGuestSocket(relay);code='';$('Confirm').disabled=true;status('Connecting through the encrypted relay…');guest.addEventListener('close',()=>{if(mode==='join'&&dialog.open){$('Confirm').disabled=false;status('Couldn’t reach the host. Check their tab is open and try again.');}});onJoin();return;}
   const offer=unpack($('Paste').value,'invite');code=offer.code;
   if(guest)guest.close();
   const pc=new RTCPeerConnection(ICE),sock=new EventTarget();
@@ -152,8 +165,23 @@ export function installRoomExchange(){
  dialog.addEventListener('close',()=>{if(mode==='join'&&guest?.readyState===0){guest.close();guest=null;}});
  return {
   setHost(socket){hostSocket=socket;socket.addEventListener('close',()=>{if(hostPending){hostPending.pc.close();hostPending=null;}if(hostSocket===socket)hostSocket=null;});},
-  host(number){mode='host';hostCode=number;reset('Invite a friend','Make one invite per friend. They paste it into Join Room and give you a reply.','Paste your friend’s reply','Accept reply');$('Generate').hidden=false;show();void newOffer();},
-  join(callback){mode='join';onJoin=callback;reset('Join a friend','Paste the host’s invite, then send them the reply this page makes.','Paste the host’s invite','Make reply');$('Generate').hidden=true;show();$('Paste').focus();},
+  async host(number){
+   mode='host';hostCode=number;
+   const socket=hostSocket;
+   if(socket?.relayInvite){
+    reset('Invite a friend','Use one link for all your friends.','Paste your friend’s reply','Accept reply');
+    $('PasteLabel').hidden=$('Confirm').hidden=true;$('Generate').hidden=true;show();
+    status('Checking the encrypted room link…');
+    await socket.relayInvite;
+    if(!dialog.open||hostSocket!==socket||mode!=='host')return;
+    if(socket.relayLink){
+     reveal(socket.relayLink);status('Share this link with your friends. They won’t need to send back a reply.');
+     $('Generate').textContent='Use direct invite instead';$('Generate').hidden=false;$('Generate').onclick=()=>directInvite();return;
+    }
+   }
+   directInvite();
+  },
+  join(callback,initial=''){mode='join';onJoin=callback;reset('Join a friend','Paste the host’s invite or encrypted room link.', 'Paste your invite','Join room');$('PasteLabel').hidden=$('Confirm').hidden=false;$('Generate').hidden=true;$('Paste').value=initial;show();$('Paste').focus();},
   connected(){if(dialog.open)dialog.close();},
   takeGuest(){return guest;},
   get code(){return code;}
