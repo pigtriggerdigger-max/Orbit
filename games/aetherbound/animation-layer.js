@@ -1,3 +1,11 @@
+import {buildWaystation,drawWaystation,updateWaystation,restoreWaystation} from './waystations.js';
+import {installGuardianOmen} from './guardian-omens.js';
+import {finishTrialMaterials} from './patina-detail.js';
+import {paintAscentFolio} from './folio-world.js';
+import { storyOnTrial, playingStory } from './story-cinema.js';
+import { installEndingArt } from './boss-endings.js';
+import { installFoundryBoss } from './boss-foundry.js';
+import { installAethrRegalia } from './aethr-regalia.js';
 // Reversible local extension of the restored public release.
 // It animates the wall, adds three replacement mob types, and leaves saves and puzzles intact.
 import { createJunctionMerchants } from './junction-merchant.js';
@@ -5,6 +13,8 @@ import { installEnemyArt } from './enemy-art.js';
 import { aethrMoves } from './guardian-roster.js';
 import { installGuardianArt, paintAethrHazards } from './guardian-art.js';
 import { installArenaDestruction } from './arena-destruction.js';
+import { paintRoomEtchings } from './aqueduct-finish.js';
+import { observeCreatures } from './creature-index.js';
 
 const AQUEDUCT_MOBS = { 5: 'silt-crawler', 6: 'chain-keeper', 7: 'drowned-lamplighter' };
 
@@ -58,6 +68,7 @@ const BOSS_COUNTERS = {
 };
 
 function installBossBalance(scene) {
+  if(!scene.playing)return; // Map transitions can retain the retired combat handle.
   const boss=scene.combat?.boss;
   if(!boss)return;
   const regular=boss.spec.tier==='regular';
@@ -70,7 +81,8 @@ function installBossBalance(scene) {
   }:BOSS_COUNTERS[boss.spec.kind];
   const fight=boss.fight;
   if(regular)fight.x=boss.spec.anchor;
-  installGuardianArt(scene,boss);
+  if(boss.spec.kind==='breach')installAethrRegalia(scene,boss);
+  else if(!installFoundryBoss(scene,boss))installGuardianArt(scene,boss);
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let introObserved=!!scene.combat?.introActive;
   let openingGraceUntil=introObserved?null:(scene.time?.now??performance.now())+1200;
@@ -239,6 +251,8 @@ function installBossBalance(scene) {
     };
     scene.combat.ink.setDepth(10.5);
   }
+  installGuardianOmen(scene,boss);
+  installEndingArt(scene,boss);
   scene.bossBalance={kind:boss.spec.kind,config};
 }
 
@@ -387,6 +401,41 @@ export function installAnimationLayer(Scene, settings, levels, junctions) {
   const merchants = createJunctionMerchants(junctions);
   const originalCreate = Scene.prototype.create;
   const originalUpdate = Scene.prototype.update;
+  const nativeResetHero=Scene.prototype.resetHero;
+  Scene.prototype.resetHero=function(hero){
+    if(!this.resetting&&!this.completed)this.retryWaystation=this.lives>1?this.ascentCheckpoint?.record??null:null;
+    return nativeResetHero.call(this,hero);
+  };
+  const nativeMechanism=Scene.prototype.updateMechanism;
+  const noMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  // Native plate rules still decide the request. Only the shutter's travel
+  // decides when the opening is clear for collision and door checks.
+  Scene.prototype.updateMechanism=function(dt){
+    const a=this.animationState,wall=this.barrier;
+    if(!a||!wall||!this.playing)return nativeMechanism.call(this,dt);
+    const prevPass=!!this.mechanism, motion=settings.settings.motion&&!noMotion.matches;
+    this.mechanism=a.open;
+    nativeMechanism.call(this,dt);
+    const changed=a.open!==!!this.mechanism;
+    if(changed){a.open=!!this.mechanism;a.pulse=650;a.moving=true;}
+    const target=Number(a.open),span=Math.min(50,dt);
+    const step=motion?Math.min(Math.abs(target-a.travel),span/1180):Math.abs(target-a.travel);
+    let travel=a.travel+Math.sign(target-a.travel)*step;
+    if(Math.abs(travel-target)<.00001)travel=target;
+    const nx=wall.x,top=320+travel*travel*(3-2*travel)*382;
+    a.blocked=travel<a.travel&&[
+      ...this.heroes.filter(h=>!h.entered).map(h=>h.sprite.body),this.crate?.body
+    ].some(b=>b?.enable&&b.right>nx-20&&b.left<nx+20&&b.bottom>top-3&&b.top<700);
+    if(!a.blocked)a.travel=travel;
+    if(a.moving&&a.travel===target){a.moving=false;a.dust=motion?850:0;}
+    a.dust=motion?Math.max(0,a.dust-span):0;
+    const progress=a.travel*a.travel*(3-2*a.travel),y=320+progress*382;
+    this.barrierArt.setAlpha(1).setY(progress*382);
+    wall.setPosition(nx,(y+700)/2).setDisplaySize(38,Math.max(1,700-y)).refreshBody();
+    wall.body.enable=y<700;
+    this.mechanism=!wall.body.enable;
+    if(changed||prevPass!==this.mechanism){this.progress();this.paintGate();}
+  };
   Scene.prototype.updateCamera = function(dt) {
     if(this.worldWidth===1440)return;
     const camera=this.cameras.main,[a,b]=this.heroes.map(h=>h.sprite);
@@ -448,26 +497,51 @@ export function installAnimationLayer(Scene, settings, levels, junctions) {
     installAqueductMob(this);
     if (this.playing) installEnemyArt(this, settings);
     installBossBalance(this);
+    paintRoomEtchings(this, levels[this.index], this.index);
+    const folioMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    paintAscentFolio(this,levels[this.index],this.index,()=>settings.settings.motion&&!folioMotion.matches&&!playingStory(this));
+    finishTrialMaterials(this,levels[this.index],this.index);
+    this.creatureSightings = new WeakSet();
     this.arenaDestruction = installArenaDestruction(this, levels[this.index], settings);
     this.junctionMerchant = merchants.install(this, levels[this.index], settings);
     if (this.barrierArt) {
       const clip = this.add.graphics().setVisible(false);
       clip.fillStyle(0xffffff).fillRect(-100, -2000, (this.worldWidth || 1440) + 200, 2700);
       this.barrierArt.setMask(clip.createGeometryMask());
+      const gate=this.barrierArt,x=this.barrier.x;
+      gate.clear().fillStyle(0x273633,1).fillRect(x-19,320,38,380);
+      gate.fillStyle(0x141f22).fillRect(x+10,320,9,380);
+      gate.lineStyle(2,0x9e9273,.83).lineBetween(x-18,321,x-18,700).lineBetween(x-19,321,x+18,321);
+      for(let y=326;y<686;y+=43){
+        gate.fillStyle(0x3c4e46).fillRect(x-13,y+5,24,36);
+        gate.fillStyle(0x252d2a).fillRect(x-18,y,36,6);
+        gate.lineStyle(1,0xa29674,.67).lineBetween(x-18,y+1,x+17,y+1);
+        gate.fillStyle(0xb4a27c,.85).fillCircle(x-13,y+4,1.7).fillCircle(x+13,y+4,1.7);
+        gate.lineStyle(1.2,0x8a987d,.62).strokeTriangle(x-8,y+15,x+7,y+15,x,y+28);
+      }
     }
     this.animationState = { clock: 0, open: !!this.mechanism, travel: this.mechanism ? 1 : 0,
       pulse: 0, feet: [], shards: [], ripples: [], tick: -1, plates: [], dust: 0, moving: false };
+    // A lost life is already a fresh attempt at the same room. Do not
+    // make the player wait through the entrance again; deliberate rematches retain it.
+    if(this.playing&&this.lives<3&&this.combat?.boss?.introducing)this.combat.boss.advanceIntro(0,true,false);
+    this.ascentCheckpoint=buildWaystation(levels[this.index],this);
+    if(this.playing&&this.lives<3)restoreWaystation(this,this.retryWaystation);
+    this.retryWaystation=null;
+    drawWaystation(this.ascentCheckpoint);
+    storyOnTrial(this,settings);
   };
   Scene.prototype.update = function (...args) {
-    if (this.junctionMerchant?.trading) return;
+    if (playingStory(this)||this.junctionMerchant?.trading) return;
     originalUpdate.apply(this, args);
     this.arenaDestruction?.(Math.min(50, args[1] || 16));
     this.junctionMerchant?.update(Math.min(50, args[1] || 16));
     writeBossDiagnostics(this);
+    observeCreatures(this);
+    updateWaystation(this);
     const a = this.animationState, g = this.animationInk;
     if (!a || !g || !this.playing || this.paused || this.completed || this.resetting) return;
-    // Replace the release's instantaneous plate drawing with the eased plate
-    // drawing below; switchTimer and the real mechanism are never altered.
+    // Replace the plate's native draw call with its articulated presentation.
     this.switches?.clear();
     const dt = Math.min(50, args[1] || 16), level = levels[this.index];
     if(this.index===4&&this.refugeTitle){
@@ -478,30 +552,10 @@ export function installAnimationLayer(Scene, settings, levels, junctions) {
       this.refugeTitle.setVisible(revealed);
       this.refugeInscription?.setVisible(revealed);
     }
-    const motion = settings.settings.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = settings.settings.motion && !noMotion.matches;
     a.clock += dt;
-    if (a.open !== !!this.mechanism) { a.open = !!this.mechanism; a.pulse = 650; a.moving = true; }
-    a.pulse = Math.max(0, a.pulse - dt);
-    const target = Number(a.open);
-    let next = motion ? a.travel + Math.sign(target-a.travel)*Math.min(Math.abs(target-a.travel),dt/1450) : target;
-    const bx=this.barrier?.x, nextTop=320+(next*next*(3-2*next))*382;
-    a.blocked=false;
-    if(next<a.travel&&this.heroes?.some(h=>{
-      const b=h.sprite.body;
-      return !h.entered&&b.right>bx-21&&b.left<bx+21&&b.bottom>nextTop-3&&b.top<700;
-    })){next=a.travel;a.blocked=true;}
-    a.travel=next;
-    if (a.moving && a.travel === target) { a.moving = false; if(motion) a.dust = 850; }
-    a.dust = motion ? Math.max(0,a.dust-dt) : 0;
-    // Only the existing barrier illustration moves. Its body remains owned by
-    // the original mechanism. The mask makes stone enter the floor slot.
-    const progress = a.travel*a.travel*(3-2*a.travel);
-    if(this.barrierArt) this.barrierArt.setAlpha(1).setY(progress*382);
-    if(this.barrier){
-      const top=320+progress*382,height=Math.max(1,700-top);
-      this.barrier.setPosition(bx,(top+700)/2).setDisplaySize(38,height).refreshBody();
-      this.barrier.body.enable=top<700;
-    }
+    a.pulse=Math.max(0,a.pulse-dt);
+    const progress=a.travel*a.travel*(3-2*a.travel);
     this.heroes?.forEach((h, i) => {
       const body = h.sprite.body, ground = body.blocked.down || body.touching.down;
       if (motion && ground && a.feet[i] === false) a.ripples.push({x:h.sprite.x,y:body.bottom,age:0,color:0xb6aa8c});
@@ -521,7 +575,8 @@ export function installAnimationLayer(Scene, settings, levels, junctions) {
     if (tick === a.tick) return; a.tick = tick; g.clear();
     const wheel = (x,y,angle) => {
       g.fillStyle(0x172124,1).fillCircle(x,y,12);
-      g.lineStyle(2,0x998c6c,.85).strokeCircle(x,y,11).strokeCircle(x,y,4);
+      g.fillStyle(0x49594c,.98).fillCircle(x,y,10.5);
+      g.lineStyle(1.65,0xb4a079,.87).strokeCircle(x,y,11).strokeCircle(x,y,8).strokeCircle(x,y,3);
       for(let k=0;k<4;k++){const t=angle+k*Math.PI/2;g.lineStyle(1.5,0xb5a47e,.8).lineBetween(x+Math.cos(t)*4,y+Math.sin(t)*4,x+Math.cos(t)*10,y+Math.sin(t)*10);}
     };
     const chain = (x,y,end,offset) => {

@@ -1,6 +1,17 @@
+import {finishCapitalMaterials} from './patina-detail.js';
+import {streamCityScenery} from './city-scenery-cache.js';
+import {paintStreetFolio} from './folio-world.js';
+import {HOSTILE_END,FRONTIER_LEDGES,hostileTownAt,paintHostileTowns,installHostileTowns} from "./hostile-towns.js";
+import {OUTSKIRT_LEDGES,paintOutskirtLandmarks,installOutskirtAtlas} from "./road-atlas.js";
+import {ROADS, roadFor} from "./road-roster.js";
+import {paintRoadSettlements, installRoadDuels} from "./road-settlements.js";
+import { ledger, saveLedger } from './capital-ledger.js';
+import { addCapitalCycle } from './capital-cycle.js';
+import { installCityDistrict } from './city-districts.js';
 import { addCityLife } from './city-life.js';
 
-const WIDTH = 5760;
+const CAPITAL_END = 5760;
+const WIDTH = HOSTILE_END;
 const FLOOR = 700;
 const DISTRICTS = [
   { edge: 0, name: 'The Lower Gate', site: 460, y: 700, label: 'Gate warden',
@@ -32,7 +43,9 @@ function streets(scene) {
   const sky=scene.add.graphics().setDepth(-10).setScrollFactor(0);
   sky.fillStyle(0x273a47).fillRect(-3000,-2500,7500,5200);
   const far=scene.add.graphics().setDepth(-8).setScrollFactor(.42,.5);
-  far.fillGradientStyle(0x273a47,0x273a47,0xb88c68,0xb1876b,1).fillRect(-800,-390,7200,1250);
+  // Phaser's Canvas texture baker doesn't preserve WebGL vertex gradients. Keep this one quad live.
+  scene.add.graphics().setDepth(-8.15).setScrollFactor(.42,.5)
+    .fillGradientStyle(0x273a47,0x273a47,0xb88c68,0xb1876b,1).fillRect(-800,-390,7200,1250);
   far.fillStyle(0xd6a77a,.2).fillCircle(1970,242,170);
   far.fillStyle(0xe0b890,.74).fillCircle(1970,242,94);
   for(let i=0;i<30;i++){
@@ -40,21 +53,72 @@ function streets(scene) {
     far.fillStyle(i%3?0x3e4c50:0x4f5451,1).fillRect(x,roof,w,450).fillTriangle(x-12,roof,x+w*.5,roof-45,x+w+12,roof);
     if(i%4===0)far.fillRect(x+w*.63,roof-97,19,106);
   }
+  // A layered background of copper roofs, bell towers, and distant windows.
+  // Like the foreground, these strokes are flattened into parallax strips.
+  for(let j=0;j<31;j++){
+    const x=j*178-120,y=407-(j*37%121),w=154+(j*17%49),ridge=x+w*.51;
+    far.fillStyle(j%2?0x655e50:0x585954,.40).fillTriangle(x-9,y,ridge,y-45,x+w+8,y);
+    far.lineStyle(1.3,0x9c896c,.48).lineBetween(x-9,y,ridge,y-45).lineBetween(ridge,y-45,x+w+8,y);
+    far.fillStyle(0x2b4144,.50).fillRect(x+w-33,y+1,33,305);
+    for(let row=0;row<3;row++)for(let k=0;k<4;k++){
+      const q=x+19+k*28,yy=y+31+row*29+(k%2)*3;
+      far.fillStyle(0x263d45,.75).fillRoundedRect(q,yy,9,17,3);
+      if((j+row+k)%4===0)far.fillStyle(0xb8a17b,.28).fillRoundedRect(q+2,yy+3,5,12,2);
+      far.lineStyle(.8,0x9c8e71,.28).lineBetween(q-1,yy+18,q+11,yy+18);
+    }
+    for(let k=0;k<7;k++)far.lineStyle(1,0x857a68,.19).lineBetween(x+3,y+24+k*17,x+w-7,y+24+k*17);
+    if(j%5===1){
+      const tx=x+w*.62,top=y-126;far.fillStyle(0x465452,.86).fillRect(tx-15,top,32,112);
+      far.fillStyle(0x666350,.67).fillTriangle(tx-25,top+7,tx,top-29,tx+25,top+7);
+      far.fillStyle(0x293f42,.87).fillRoundedRect(tx-7,top+19,13,26,5);
+      far.lineStyle(1.1,0x9d8866,.49).lineBetween(tx-21,top+7,tx+21,top+7).lineBetween(tx,top-29,tx,top-43);
+    }
+  }
   const town=scene.add.graphics().setDepth(-4);
   const front=scene.add.graphics().setDepth(2);
   const colors=[0x46524d,0x5d5449,0x475553,0x555b52,0x6e6050];
   for(let d=0;d<DISTRICTS.length;d++){
     const left=DISTRICTS[d].edge;
-    const end=DISTRICTS[d+1]?.edge??WIDTH;
+    const end=DISTRICTS[d+1]?.edge??CAPITAL_END;
     const color=colors[d];
     for(let x=left+40,i=0;x<end-150;x+=188,i++){
       const river=d===2 && i===2;
       const y=485-((d*43+i*57)%145), w=162+(i%3)*12;
       if(river) continue;
       town.fillStyle(color,1).fillRect(x,y,w,FLOOR-y);
-      town.fillStyle(0x252e2e,1).fillTriangle(x-12,y+3,x+w*.48,y-46,x+w+12,y+3);
+      const roof=[0x333e40,0x754c3f,0x424d4c,0x5f6956,0x766747][d];
+      if(d===0){
+       town.fillStyle(roof,1).fillRect(x-5,y-26,w+10,30);
+       for(let at=x-5;at<x+w;at+=30)town.fillRect(at,y-43,16,24);
+      }else if(d===2){
+       town.fillStyle(roof,1).fillTriangle(x-12,y+3,x+w*.66,y-48,x+w+12,y+3);
+       town.lineStyle(1.6,0x959275,.6).lineBetween(x-12,y+3,x+w*.66,y-48).lineBetween(x+w*.66,y-48,x+w+12,y+3);
+      }else if(d===4){
+       town.fillStyle(roof,1).fillRect(x+15,y-32,w-30,34).fillTriangle(x+3,y-31,x+w*.5,y-94,x+w-3,y-31);
+       town.lineStyle(1.6,0xb7976f,.63).lineBetween(x+3,y-31,x+w*.5,y-94).lineBetween(x+w*.5,y-94,x+w-3,y-31);
+      }else{
+       const ridge=x+w*(d===1?.44:.5);
+       town.fillStyle(roof,1).fillTriangle(x-12,y+3,ridge,y-53,x+w+12,y+3);
+       town.lineStyle(1.6,d===1?0xb48166:0x90a180,.7).lineBetween(x-12,y+3,ridge,y-53).lineBetween(ridge,y-53,x+w+12,y+3);
+      }
       town.lineStyle(2,0x9c835e,.62).lineBetween(x-12,y+3,x+w+12,y+3);
       town.fillStyle(0x292e2d,.36).fillRect(x+w-18,y+7,18,FLOOR-y-7);
+      // The capital shares the aqueduct's twice-ruled stone and crosshatched ink.
+      const crest=x+w*.48;
+      for(let row=1;row<=4&&d!==0&&d!==4;row++){
+        const rise=row*9, frac=rise/49;
+        const l=x-12+(crest-x+12)*frac,r=x+w+12+(crest-x-w-12)*frac;
+        town.lineStyle(1,0x968266,.26).lineBetween(l,y+3-rise,r,y+3-rise);
+        for(let seam=l+15+row%2*7;seam<r-4;seam+=18)
+          town.lineStyle(1,0x111c20,.5).lineBetween(seam,y+3-rise,seam-5,y+10-rise);
+      }
+      town.lineStyle(1,0xb8a586,.35).lineBetween(x+5,y+13,x+w-6,y+13)
+        .lineBetween(x+6,y+16,x+6,FLOOR-3);
+      town.lineStyle(1,0x202827,.61).lineBetween(x+6,y+89,x+w-17,y+89);
+      for(let row=0;row<8;row++){
+        const stain=y+96+row*9;
+        town.lineStyle(1,0x252d2c,.35).lineBetween(x+w-20,stain,x+w-28,stain+8);
+      }
       for(let k=0;k<3;k++){
         const wx=x+23+k*45;
         arch(town,wx,y+31,23,47,0x303735,(i+k)%3?0x655f49:0xb78453);
@@ -78,10 +142,32 @@ function streets(scene) {
     front.fillStyle(0xe3af6c,.9).fillRect(left+272,593,7,16);
   }
   // A different landmark breaks the roofline in each district.
-  arch(town,300,372,275,328,0x6f6c57,0x344042);
+  // Deliberate carved voussoirs turn the gate into the same stone arch as the trials.
+  const gateX=438, gateY=468;
+  function gateSilhouette(r,color){
+    town.fillStyle(color,1).fillRect(gateX-r,gateY,r*2,FLOOR-gateY);
+    town.beginPath().moveTo(gateX-r,gateY);
+    for(let k=1;k<=32;k++){const a=Math.PI+k*Math.PI/32;town.lineTo(gateX+Math.cos(a)*r,gateY+Math.sin(a)*r);}
+    town.closePath().fillPath();
+  }
+  gateSilhouette(138,0x726e59);
+  gateSilhouette(128,0x827762);
+  gateSilhouette(111,0x46514c);
+  gateSilhouette(100,0x2d3739);
+  for(let k=1;k<12;k++){
+    const a=Math.PI+k*Math.PI/12;
+    const at=r=>[gateX+Math.cos(a)*r,gateY+Math.sin(a)*r];
+    town.lineStyle(2,0x443e34,.85).lineBetween(...at(113),...at(137));
+    town.lineStyle(1,0xaf9873,.57).lineBetween(...at(117),...at(126));
+  }
+  for(let y=482;y<FLOOR-6;y+=24){
+    town.lineStyle(1.2,0x2c3635,.85).lineBetween(gateX-137,y,gateX-107,y).lineBetween(gateX+107,y,gateX+137,y);
+  }
+  town.lineStyle(1.4,0x9e8968,.48).lineBetween(gateX-116,gateY,gateX-116,FLOOR).lineBetween(gateX+116,gateY,gateX+116,FLOOR);
+  town.fillStyle(0x9d8b6b,.9).fillTriangle(gateX-13,gateY-131,gateX+12,gateY-131,gateX,gateY-108);
   town.fillStyle(0x888068).fillRect(278,421,30,279).fillRect(568,421,30,279);
   town.fillStyle(0x373e3a).fillRect(273,407,48,18).fillRect(560,407,48,18);
-  town.lineStyle(2,0xb59970,.65).strokeEllipse(438,412,40,32);
+  town.lineStyle(1.4,0xb59970,.64).strokeEllipse(438,412,40,32).lineBetween(438,401,438,423);
   town.fillStyle(0x685748).fillRect(1380,582,280,14).fillRect(1411,596,8,104).fillRect(1630,596,8,104);
   town.fillStyle(0x80684d).fillTriangle(1370,581,1529,534,1671,581);
   town.lineStyle(2,0xd1ad7d,.7).lineBetween(1370,582,1671,582).lineBetween(1455,582,1529,535)
@@ -110,7 +196,8 @@ function streets(scene) {
     const x=2364+i*48,y=773+(i*13%52);
     front.lineStyle(1.4,0xb0c1a2,.4).lineBetween(x,y,x+30,y);
   }
-  return front;
+  const roads=paintRoadSettlements(scene,town,front),occupied=paintHostileTowns(scene,town,front);
+  return {far,town,front,roads,occupied};
 }
 
 function makeOverlay(root) {
@@ -132,10 +219,14 @@ export function makeCityScene(Phaser) {
       this.physics.world.setBounds(0,0,WIDTH,810);
       this.physics.resume();
       this.cameras.main.setZoom(1).setScroll(0,0).setBounds(0,-460,WIDTH,1600);
-      const front=streets(this);
+      this.hostileLabels=[];
+      const {far,town,front,roads,occupied}=streets(this);
+      const ornament=paintStreetFolio(this);
+      finishCapitalMaterials(ornament.wall,ornament.trim);
       const ground=this.add.rectangle(WIDTH/2,FLOOR+26,WIDTH,52).setVisible(false);
       this.physics.add.existing(ground,true);
-      const ledges=ROUTES.map(([x,y,w])=>{
+      paintOutskirtLandmarks(this,front);
+      const ledges=[...ROUTES,...OUTSKIRT_LEDGES,...FRONTIER_LEDGES].map(([x,y,w])=>{
         const ledge=this.add.rectangle(x+w/2,y+8,w,16).setVisible(false);
         this.physics.add.existing(ledge,true);
         front.fillStyle(0x424943).fillRect(x+4,y+4,w-8,22);
@@ -169,12 +260,14 @@ export function makeCityScene(Phaser) {
         this.add.text(site,y-76,'◆',{fontFamily:'Georgia',fontSize:'15px',color:'#efd1a0'}).setOrigin(.5).setDepth(6);
       }
       this.overlay=makeOverlay(root);
-      this.heading=this.overlay.querySelector('h1');
+      this.heading=this.overlay.querySelector('h1');this.cityKicker=this.overlay.querySelector('.city-heading small');
       this.count=this.overlay.querySelector('.city-count');
       this.card=this.overlay.querySelector('.city-discovery');
       this.activeDistrict=null;
       this.activeSite=null;
-      this.discovered=new Set();
+      this.discovered=new Set(ledger.landmarks);
+      this.solo=false;this.controlled=0;
+      const mode=document.createElement("button");mode.className="city-mode";mode.textContent="Co-op · switch to Solo";this.overlay.append(mode);mode.onclick=()=>{this.solo=!this.solo;mode.textContent=this.solo?"Solo · Companion follows · Tab swaps":"Co-op · switch to Solo";this.inputKeys.clear();};
       this.inputKeys=new Set();
       this.jumpQueue=[0,0];
       this.coyote=[0,0];
@@ -185,6 +278,16 @@ export function makeCityScene(Phaser) {
       this.motionChange=syncMotion;
       this.reducedMotion.addEventListener?.('change',this.motionChange);
       this.cityLife=addCityLife(this);
+      this.cycle=addCapitalCycle(this);
+      this.roadDuels=installRoadDuels(this);
+      this.hostile=installHostileTowns(this);
+      this.roadAtlas=installOutskirtAtlas(this);
+      this.cityDistrict=installCityDistrict(this,front,WIDTH);
+      this.cityScenery=streamCityScenery(this,WIDTH,[{id:'skyline',sources:[far],depth:-8,from:-800,to:6400,sx:.42,sy:.5,top:-402,height:1296},{id:'regional-mist',sources:[roads,occupied],depth:-5,from:5264,top:-510,height:1368},{id:'walls',sources:[town,ornament.wall],depth:-4},{id:'pavement',sources:[front,ornament.trim],depth:2.1}]);
+      this.currentRoad=null;
+      if(Array.isArray(ledger.positions)&&ledger.positions.length===2)ledger.positions.forEach((p,i)=>{if(Number.isFinite(p.x)&&Number.isFinite(p.y))this.heroes[i].setPosition(Phaser.Math.Clamp(p.x,40,WIDTH-40),Phaser.Math.Clamp(p.y,100,650));});
+      const arrival=roadFor(data?.settlement);
+      if(arrival)this.heroes.forEach((h,i)=>h.body.reset(arrival.arrival+i*84,FLOOR-42));
       const leave=()=>{
         if (!this.sys.isActive())return;
         this.scene.start('duo',{playing:false});
@@ -193,18 +296,22 @@ export function makeCityScene(Phaser) {
       const press=(key,down)=>{
         if(down){
           this.inputKeys.add(key);
-          if(key==='w'||key==='arrowup')this.jumpQueue[key==='w'?0:1]=130;
+          if(key==='w'||key==='arrowup')this.jumpQueue[this.solo?this.controlled:key==='w'?0:1]=130;
         }else this.inputKeys.delete(key);
       };
       const keydown=event=>{
         const key=event.key.toLowerCase();
+        if(this.journalOpen||this.roadMapOpen)return;
+        if(['f','escape','q','s','arrowdown','e','/'].includes(key)&&!event.repeat&&this.cityDistrict.input(key)){event.preventDefault();return;}
+        if(key==='tab'&&this.solo){event.preventDefault();this.controlled=1-this.controlled;this.inputKeys.clear();return;}
         if(key==='escape'){event.preventDefault();leave();return;}
+        if(['q','s','arrowdown','e','/'].includes(key)){if(key!=='q'||this.currentRoad)event.preventDefault();if(!event.repeat){if(this.hostile.active)this.hostile.input(key);else this.roadDuels.input(key);}return;}
         if(!['a','d','w','arrowleft','arrowright','arrowup'].includes(key))return;
         event.preventDefault();
         if(!event.repeat)press(key,true);
       };
       const keyup=event=>press(event.key.toLowerCase(),false);
-      const touch=event=>press(event.detail.key,event.detail.down);
+      const touch=event=>{const {key,down}=event.detail; if(["s","arrowdown","e","/"].includes(key)){if(down&&!this.cityDistrict.input(key)){if(this.hostile.active)this.hostile.input(key);else this.roadDuels.input(key);}}else press(key,down);};
       const blur=()=>{this.inputKeys.clear();this.jumpQueue.fill(0);};
       this.overlay.querySelector('.city-return').addEventListener('click',leave);
       window.addEventListener('keydown',keydown);
@@ -217,13 +324,17 @@ export function makeCityScene(Phaser) {
         window.removeEventListener('duo-touch',touch);
         window.removeEventListener('blur',blur);
         this.reducedMotion.removeEventListener?.('change',this.motionChange);
-        this.cityLife.destroy();
+        ledger.positions=this.cityDistrict.streetPositions()??this.heroes.map(h=>({x:h.x,y:h.y}));saveLedger();
+        this.cityDistrict.destroy();
+        this.hostile.destroy();this.roadAtlas.destroy();this.roadDuels.destroy();this.cycle.destroy();this.cityLife.destroy();
         root.classList.remove('in-capital');
         this.overlay.remove();
       });
       if(this.motion)this.cameras.main.fadeIn(450,16,25,29);
       this.showDistrict(DISTRICTS[0]);
     }
+
+    setKicker(copy){if(this.cityKicker.textContent!==copy)this.cityKicker.textContent=copy;}
 
     showDistrict(district) {
       this.activeDistrict=district;
@@ -232,16 +343,23 @@ export function makeCityScene(Phaser) {
     }
 
     update(_time,delta) {
+      if(this.journalOpen||this.roadMapOpen){this.heroes.forEach(h=>h.setVelocity(0,0));return;}
       const dt=Math.min(delta,40);
+      if(!this.cityDistrict.active)this.cycle.update(dt);
       this.heroes.forEach((hero,i)=>{
-        const [left,right]=i?['arrowleft','arrowright']:['a','d'];
-        const direction=Number(this.inputKeys.has(right))-Number(this.inputKeys.has(left));
+        const [left,right]=this.solo?i===this.controlled?['a','d']:['none','none']:i?['arrowleft','arrowright']:['a','d'];
+        const lead=this.heroes[this.controlled];
+        const following=this.solo&&i!==this.controlled;
+        const separation=lead.x-hero.x;
+        const direction=following?(Math.abs(separation)>118?Math.sign(separation):0)
+          :Number(this.inputKeys.has(right))-Number(this.inputKeys.has(left));
         const grounded=hero.body.blocked.down||hero.body.touching.down;
         this.coyote[i]=grounded?95:Math.max(0,this.coyote[i]-dt);
         this.jumpQueue[i]=Math.max(0,this.jumpQueue[i]-dt);
         hero.setVelocityX(direction*300);
         if(direction)hero.setFlipX(direction<0);
-        if(this.jumpQueue[i]&&this.coyote[i]){
+        const followJump=following&&this.coyote[i]&&Math.abs(separation)>24&&Math.abs(separation)<230&&lead.y<hero.y-52;
+        if((this.jumpQueue[i]&&this.coyote[i])||followJump){
           hero.setVelocityY(-650);
           this.jumpQueue[i]=this.coyote[i]=0;
         }
@@ -249,6 +367,8 @@ export function makeCityScene(Phaser) {
         if(grounded)hero.play(`${element}-${direction?'run':'idle'}`,true);
         else{hero.anims.stop();hero.setFrame(hero.body.velocity.y<0?'10':'11');}
       });
+      if(this.cityDistrict.active){this.cityDistrict.update(dt);return;}
+      this.cityDistrict.streetUpdate();
       const [a,b]=this.heroes;
       const middle=(a.x+b.x)/2;
       const camera=this.cameras.main;
@@ -258,6 +378,31 @@ export function makeCityScene(Phaser) {
       const half=720/camera.zoom;
       camera.scrollX=Phaser.Math.Clamp(middle,half,WIDTH-half)-720;
       camera.scrollY=300-300/camera.zoom;
+      const road=ROADS.find(t=>middle>=t.edge&&middle<t.end);
+      if(road!==this.currentRoad){this.currentRoad=road;this.activeDistrict=null;this.activeSite=null;this.card.hidden=true;this.overlay.classList.toggle("on-outskirts",!!road);}
+      this.roadAtlas.update(dt);
+      this.roadDuels.update(dt);
+      this.hostile.update(dt);
+      const hostile=hostileTownAt(middle)??hostileTownAt(Math.max(a.x,b.x));
+      this.overlay.classList.toggle("on-frontier",!!hostile);
+      if(hostile){
+        this.activeDistrict=null;this.activeSite=null;this.card.hidden=true;
+        if(this.heading.textContent!==hostile.name)this.heading.textContent=hostile.name;
+        const status=(hostile.cleared?"Streets cleared":"Strike S / ↓ · Dodge E / Slash")+(hostile.found?" · "+hostile.landmarks+" / "+hostile.total+" landmarks":"");
+        if(this.count.textContent!==status)this.count.textContent=status;
+        this.setKicker("The eastern frontier");
+        return;
+      }
+      if(road){
+        if(this.heading.textContent!==road.name)this.heading.textContent=road.name;
+        const roadCount=this.roadAtlas.count(road.id)+" / 3 landmarks · optional yard challenge";if(this.count.textContent!==roadCount)this.count.textContent=roadCount;
+        this.setKicker("Beyond the capital");
+        const nearRoad=this.heroes.some(h=>Math.abs(h.x-road.site)<95&&Math.abs(h.body.bottom-FLOOR)<70);
+        this.card.hidden=!nearRoad;
+        if(nearRoad){const title=this.card.querySelector("strong");if(title.textContent!==road.warden){title.textContent=road.warden;this.card.querySelector("p").textContent=road.line;}}
+        return;
+      }
+      this.setKicker("The capital · After the breach");
       const district=DISTRICTS.findLast(entry=>entry.edge<=middle)??DISTRICTS[0];
       if(district!==this.activeDistrict)this.showDistrict(district);
       this.cityLife.update(dt,[a.x,b.x]);
@@ -268,6 +413,7 @@ export function makeCityScene(Phaser) {
         this.card.hidden=!near;
         if(near){
           this.discovered.add(near.name);
+          ledger.landmarks=[...this.discovered];saveLedger();
           this.card.querySelector('strong').textContent=near.label;
           this.card.querySelector('p').textContent=near.line;
           this.showDistrict(district);

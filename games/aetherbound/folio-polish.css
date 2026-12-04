@@ -1,0 +1,56 @@
+/* Visual hierarchy: etched bronze frame, distant pigment, bright marks for actual actions. */
+:root{--folio-dark:#142223;--folio-line:#a98c5a;--folio-faint:#b29a613f;--folio-pale:#f2e2be}
+#screen-layer[data-screen="home"]{
+ background:#18292b url("./folio-frontispiece.svg") center/cover no-repeat;
+ isolation:isolate;backdrop-filter:none;
+}
+#screen-layer[data-screen="home"]::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at center,#1123267a 0 23%,transparent 65%),linear-gradient(0deg,#1320229e,transparent 37%);
+}
+#screen-layer[data-screen="home"] .menu-backdrop{opacity:.26;mix-blend-mode:screen}
+.minimal-title h1{color:#f0d99f;filter:drop-shadow(0 2px 1px #192020) drop-shadow(0 8px 20px #0c1617bd)}
+.minimal-title p{color:#dfcead;letter-spacing:.035em}
+.minimal-title .game-menu{position:relative;border:1px solid #ac956d82;background:#182625d9;padding:.46rem .72rem;box-shadow:0 8px 25px #0d16196d,inset 0 0 0 3px #182625,inset 0 0 0 4px #ac956d40}
+.minimal-title .game-menu::before,.minimal-title .game-menu::after{content:"";position:absolute;top:50%;pointer-events:none;margin-top:-3px;height:6px;width:6px;background:#b29b6f;transform:rotate(45deg)}
+.minimal-title .game-menu::before{left:-4px}.minimal-title .game-menu::after{right:-4px}
+.minimal-title .game-menu button{color:#efdcac}
+.minimal-title .game-menu button:hover,.minimal-title .game-menu button:focus-visible{color:#fff4cb}
+.vintage-map{background:linear-gradient(90deg,#142123dc,#1b2a26a3 50%,#141f25dc),url("./folio-frontispiece.svg") center/cover}
+.vintage-map .map-heading,.vintage-map .map-footer{border-color:#aa8c5557}
+.vintage-map .map-heading{background:linear-gradient(#121d21ee,#18262570,transparent)}
+.vintage-map .map-act-label{filter:drop-shadow(0 2px 2px #141a1a)}
+.vintage-map .map-act-label text{fill:#ceb781}
+.vintage-map .map-node:not([disabled]){filter:drop-shadow(0 2px 1px #101c1f) drop-shadow(0 0 5px #b29b5949)}
+.vintage-map .map-node[disabled]{filter:none}
+.hud-objective,.shard-pill,.city-heading,.city-return,.city-mode,.city-task,.city-discovery,.journal-entry,.road-map-button{
+ border-color:#a88b5c9c;background:linear-gradient(148deg,#293630f5,#121f23f5 70%);
+ box-shadow:inset 0 0 0 2px #213035,inset 0 0 0 3px #a78e5f28,0 3px 9px #10202377
+}
+.hud-objective small,.city-heading small{color:#d1b683}.hud-objective strong{color:var(--folio-pale)}
+.city-heading{border-left:2px solid #c3a679}.city-heading h1{color:#efddad}
+.icon-button,.touch-row button{background:linear-gradient(135deg,#25332f,#142427);border-color:#907952a3}
+.icon-button svg,.touch-row button svg{filter:drop-shadow(0 1px 0 #0f1719)}
+.capital-journal,.crossroads-shop,.story-theater{
+ outline:1px solid #b5996360;outline-offset:-6px;
+ box-shadow:0 14px 45px #101c20b8,inset 0 0 39px #101a20ac
+}
+.capital-journal:not(.road-map-dialog){background:radial-gradient(ellipse at center,#26342e,#172423 75%)}
+.capital-journal header{border-bottom:1px solid #ae91574f}
+.capital-journal .journal-index button[aria-pressed="true"]{box-shadow:inset 0 -2px #c8ac72;color:#f7e2b5}
+.crossroads-shop h2,.capital-journal h2{color:#e8c990;text-shadow:0 2px #192323}
+.story-viewport::before{content:"";position:absolute;inset:0;z-index:1;opacity:.16;background:repeating-linear-gradient(158deg,transparent 0 5px,#d8c59a19 6px,#101c22 7px,transparent 9px);pointer-events:none;mask-image:linear-gradient(0deg,#0000,#000 45%,#0000)}
+.story-head{background:linear-gradient(180deg,#121e25a6,transparent)}
+.story-caption{box-shadow:inset 2px 0 #d2b47938,0 2px 15px #18252747}
+.story-foot button[data-next]{border-color:#bd9f71}
+@media (max-width:700px){.minimal-title .game-menu{padding:.38rem .54rem}.story-viewport::before{opacity:.09}}
+
+/* Separate the landmark quotation from the optional city action. */
+.city-overlay:not(.in-district):has(>.city-discovery:not([hidden]))>.city-task:not(.district-entry):not(.road-challenge){bottom:8.25rem}
+@media(max-width:760px),(pointer:coarse){.city-overlay:not(.in-district):has(>.city-discovery:not([hidden]))>.city-task:not(.district-entry):not(.road-challenge){bottom:10.6rem}}
+
+/* Fine metalwork belongs on the frame, not over the playable action. */
+.story-theater::after{content:"";position:absolute;inset:6px;pointer-events:none;z-index:3;background:linear-gradient(#c5a371,#c5a371) 0 0/28px 1px no-repeat,linear-gradient(#c5a371,#c5a371) 0 0/1px 28px no-repeat,linear-gradient(#c5a371,#c5a371) 100% 0/28px 1px no-repeat,linear-gradient(#c5a371,#c5a371) 100% 0/1px 28px no-repeat,linear-gradient(#c5a371,#c5a371) 0 100%/28px 1px no-repeat,linear-gradient(#c5a371,#c5a371) 0 100%/1px 28px no-repeat,linear-gradient(#c5a371,#c5a371) 100% 100%/28px 1px no-repeat,linear-gradient(#c5a371,#c5a371) 100% 100%/1px 28px no-repeat;opacity:.55}
+.story-lamp-glow{animation:story-glow 4s ease-in-out infinite alternate}
+.city-heading,.hud-objective{border-top-color:#c7aa72}
+.capital-journal .chronicle-entries button{position:relative;background:linear-gradient(154deg,#293832,#1a2828);border-color:#8e774f;box-shadow:inset 0 0 0 2px #192928,inset 0 0 0 3px #cfb07926}

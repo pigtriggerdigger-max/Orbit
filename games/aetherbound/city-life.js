@@ -1,3 +1,4 @@
+import {ledger} from './capital-ledger.js';
 const FLOOR = 700;
 
 const WALKERS = [
@@ -152,8 +153,26 @@ export function addCityLife(scene) {
     { x: 4100, y: 666, coat: 0x59624d, trim: 0xb09a70, apron: 0x49483d, skin: 0xb99470, phase: .4 },
     { x: 4240, y: 666, coat: 0x62584a, trim: 0xb18d62, apron: 0x49443b, skin: 0xc1a17c, phase: 1.8 },
   ];
-  let elapsed = 0;
+  let elapsed = 0, redraw = 0;
   let marketStarted = null;
+  const ferryWalk={x:2490,dir:1,rest:0};
+  const crossingLit=()=>[0,1,2].every(i=>ledger.lanterns.includes(i));
+  // Residents stayed on the near bank before the crossing was relit.
+  // Expand the walk without teleporting the pedestrian in progress.
+  const patrol=(dt,lit)=>{
+    const to=lit?3220:2592,from=2375;
+    if(!motion)return {x:lit?2960:2490,dir:1,walking:false};
+    if(ferryWalk.rest>0)ferryWalk.rest=Math.max(0,ferryWalk.rest-dt);
+    else{
+      ferryWalk.x+=ferryWalk.dir*WALKERS[2].speed*dt/1000;
+      if(ferryWalk.x>=to||ferryWalk.x<=from){
+        ferryWalk.x=clamp(ferryWalk.x,from,to);
+        ferryWalk.dir*=-1;ferryWalk.rest=850;
+      }
+    }
+    return {...ferryWalk,walking:!ferryWalk.rest};
+  };
+
   let motion = scene.motion;
 
   // Market counter is above the street layer, so the seller can work behind it.
@@ -165,9 +184,12 @@ export function addCityLife(scene) {
   const draw = (dt, players = []) => {
     motion = scene.motion;
     if (motion) elapsed += dt;
-    const time = motion ? elapsed : 0;
+    redraw+=dt;const c=scene.cameras.main,x=c.scrollX+c.width/2,half=c.width/(2*c.zoom)+155;const near=(l,r)=>r>=x-half&&l<=x+half;
+    const time = motion ? elapsed : 0, lit=crossingLit(), ferry=patrol(dt,lit);
     if (marketStarted === null && players.some(x => Math.abs(x - 1520) < 500)) marketStarted = elapsed;
-    repair.clear();
+    if(dt&&redraw<50)return;redraw=0;
+    repair.clear();repair.setVisible(near(4030,4400));
+    if(repair.visible){
     // A low scaffold sits behind the walking lane; workers dress the stone here.
     repair.fillStyle(0x493f34, .36).fillEllipse(4295, 671, 150, 9);
     repair.fillStyle(0x554838, 1).fillRect(4075, 663, 280, 7);
@@ -180,7 +202,18 @@ export function addCityLife(scene) {
     repair.fillStyle(0x8f704a, 1).fillRoundedRect(4317, 648, 33, 14, 3);
     line(repair, 4322, 648, 4322, 639, 0x6d604b, 1.7);
     line(repair, 4345, 648, 4345, 639, 0x6d604b, 1.7);
-    builders.forEach((builder, i) => {
+    if(ledger.delivery===2){
+      // The stored delivery becomes a standing community table on revisits.
+      repair.fillStyle(0x49392c).fillRoundedRect(4123,632,131,13,3).fillRect(4130,644,8,41).fillRect(4235,644,8,41);
+      repair.fillStyle(0xb59b71).fillRect(4125,631,126,3);
+      for(const [x,y] of [[4143,627],[4155,624],[4172,627],[4203,623],[4216,626],[4232,626]]){
+        repair.fillStyle(0xb47f4e).fillEllipse(x,y,19,10);
+        line(repair,x-3,y-1,x+1,y-3,0xf2c98b,1.15,.85);
+      }
+      const guest={...builders[0],x:4141,y:684,load:null};
+      drawPerson(repair,guest,time,false,1);
+      drawPerson(repair,{...builders[1],x:4269,y:684,load:'basket'},time,false,-1);
+    }else builders.forEach((builder, i) => {
       const actor = { ...builder, x: builder.x + (motion ? Math.sin(time * .0017 + builder.phase) * 1.2 : 0), load: null };
       drawPerson(repair, actor, time, false, i ? -1 : 1);
       const swing = motion ? Math.max(0, Math.sin(time * .00175 + builder.phase)) : 0;
@@ -194,10 +227,13 @@ export function addCityLife(scene) {
       }
     });
 
+    }
     // The stall opens when the wardens approach, so they see it happen in play.
     const open = marketStarted === null ? 0 : motion ? ease((elapsed - marketStarted) / 2700) : 1;
     const marketTime = marketStarted === null ? 0 : time - marketStarted;
-    stall.clear();
+    stall.clear();vendor.graphics.clear();const marketVisible=near(1210,1800);
+    stall.setVisible(marketVisible);vendor.graphics.setVisible(marketVisible);counter.setVisible(marketVisible);
+    if(marketVisible){
     stall.fillStyle(0x40382f, 1).fillRoundedRect(1402, 537, 244, 9, 4);
     stall.fillStyle(0xa67d53, .95).fillRoundedRect(1407, 538, 234, 5, 2);
     const drop = 35 * open;
@@ -242,26 +278,31 @@ export function addCityLife(scene) {
       line(vendor.graphics, 1530, 544, 1541, 526, 0xc8ad7c, 1.2, .8);
     }
 
+    }
     for (let i = 0; i < people.length; i++) {
       const actor = people[i];
-      const route = routeAt(actor, time);
+      const route = i===2?ferry:routeAt(actor,time);
+      if(i===2&&(scene.cityNight??0)>.65){actor.load=null;actor.coat=0x536b75;}else{actor.load=WALKERS[i].load;actor.coat=actor.color;}
       actor.x = route.x;
+      actor.graphics.setVisible(near(actor.x-40,actor.x+40));if(!actor.graphics.visible)continue;
       actor.graphics.clear();
       drawPerson(actor.graphics, actor, time, motion && route.walking, route.dir);
+      if(i===2&&(scene.cityNight??0)>.65)lantern(actor.graphics,actor.x+16,647,0,time,motion);
     }
 
     wind.clear();
-    flag(wind, 430, 349, .2, time, motion, 0x756048, 46);
-    flag(wind, 2774, 397, 1.6, time, motion, 0x685345, 51);
-    flag(wind, 4192, 353, 2.3, time, motion, 0x62705d, 49);
-    flag(wind, 5237, 218, .8, time, motion, 0x8c7250, 56);
-    lantern(wind, 1192, 488, .1, time, motion);
-    lantern(wind, 1842, 501, 1.6, time, motion);
-    lantern(wind, 2906, 455, 2.1, time, motion);
-    lantern(wind, 4274, 478, .9, time, motion);
-    lantern(wind, 5090, 343, 1.2, time, motion);
+    if(near(430-80,430+80))flag(wind, 430, 349, .2, time, motion, 0x756048, 46);
+    if(near(2774-80,2774+80))flag(wind, 2774, 397, 1.6, time, motion, 0x685345, 51);
+    if(near(4192-80,4192+80))flag(wind, 4192, 353, 2.3, time, motion, 0x62705d, 49);
+    if(near(5237-80,5237+80))flag(wind, 5237, 218, .8, time, motion, 0x8c7250, 56);
+    if(near(1192-80,1192+80))lantern(wind, 1192, 488, .1, time, motion);
+    if(near(1842-80,1842+80))lantern(wind, 1842, 501, 1.6, time, motion);
+    if(near(2906-80,2906+80))lantern(wind, 2906, 455, 2.1, time, motion);
+    if(near(4274-80,4274+80))lantern(wind, 4274, 478, .9, time, motion);
+    if(near(5090-80,5090+80))lantern(wind, 5090, 343, 1.2, time, motion);
 
-    water.clear();
+    water.clear();boats.clear();const canalVisible=near(2220,3380);water.setVisible(canalVisible);boats.setVisible(canalVisible);
+    if(canalVisible){
     water.fillStyle(0x385455, .98).fillRect(2340, 751, 910, 105);
     water.fillStyle(0x526b66, .22).fillRect(2340, 754, 910, 8);
     for (let i = 0; i < 22; i++) {
@@ -272,7 +313,10 @@ export function addCityLife(scene) {
     boats.clear();
     const drift = motion ? Math.sin(time * .0005) * 22 : 0;
     drawBoat(boats, 2510 + drift, 778, .2, time, motion, 1);
-    drawBoat(boats, 2940 - drift * .7, 807, 1.4, time, motion, -1);
+    const cargo=lit?(motion?2910+Math.sin(time*.00028)*177:3097):2940-drift*.7;
+    drawBoat(boats,cargo,807,1.4,time,motion,-1);
+    if((scene.cityNight??0)>.65){lantern(boats,2510+drift,744,0,time,motion);lantern(boats,cargo,773,1,time,motion);}
+    }
   };
 
   draw(0);

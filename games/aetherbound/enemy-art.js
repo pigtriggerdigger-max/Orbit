@@ -1,103 +1,23 @@
-// Hand inked silhouettes. Each body is painted once to a small local texture.
-// The combat layer still owns position, facing, windup, and hit detection.
-const silhouettes = {
-  'silt-crawler': {
-    shadow: 62, salt: '#c3ab76', dark: '#202a28', light: '#777459',
-    body: 'M-35-10 Q-32-18-24-19 Q-19-29-9-30 Q1-40 13-29 L24-25 33-17 39-15 31-8 14-7 -6-9 -19-6Z',
-    shade: 'M-24-20Q-12-22-6-29Q5-37 13-28L20-23Q8-26 4-16Q-8-19-17-13Z',
-    limbs: 'M-21-13l-9 10-10 2m29-13-6 11-9 3M10-14l9 10 11 2m-5-15 8 8 9 3',
-    ink: 'M-21-17l3-5 9 2m-2-5 5-4 8 3M4-31l6 5-1 5m7-5 5 5-1 5m6-3 5 2m-1 5 6-2M-15-11l5-2 5 1',
-    detail: 'M29-18l5 2-5 1zM-8-27l4-1-1 2z',
-  },
-  'chain-keeper': {
-    shadow: 48, salt: '#b79b68', dark: '#242728', light: '#776854',
-    body: 'M-25-4l3-18-4-20 7-15 11-6 4-11 16-1 5 13 8 6 5 12-10 20 6 19-14-1-9-7-10 9z',
-    shade: 'M-23-43l8-12 9-1 2-13 13-3 5 11-3 12 10 3-7 13-23 4-7-8z',
-    limbs: 'M-10-16l-3 14-9 1M12-15l4 12 10 2m-41-51-9 12 5 13m33-27 9 13-6 12',
-    ink: 'M-7-65l15-4 7 7m-17 3 12-2 2 4m-28 10 8 9 13 4 12-9m-28 1 15 10 1 7m-16-1 24-2m-17 8 3 10m10-11 5 15',
-    detail: 'M2-62l9 1-2 2-7-1zM-5-46l3 2-3 3-3-3zM12-39l3 2-3 3-3-3z',
-  },
-  'drowned-lamplighter': {
-    shadow: 43, salt: '#91bcad', dark: '#172e31', light: '#617d75',
-    body: 'M-24-3l11-22-4-20 8-11-7-10 8-9 2-7 13 4 8 11-3 9 5 8 1 23 11 23-13-7 1 10-12-8-10 7-3-8z',
-    shade: 'M-11-46l7-11-7-11 6-8 10 1 7 9-5 8 5 11-7 9 7 28-10-6L-4-9l2-25z',
-    limbs: 'M-11-47l-11 12 2 13m33-24 9 3 5-3M-3-18l-6 14-7 2m22-18 5 15 9 1',
-    ink: 'M-10-67l8 6 11-4m-14 11 14 6m-17 2 13 6m-13 2 11 8M-7-17l-2 10m14-15 5 13m-24-5-3 6m31-14 4 6',
-    detail: 'M3-68l8 2-3 2-5-2zM-7-44l3 2-3 2-2-2zM5-34l4 2-1 3-3-2z',
-  },
-  sentinel: {
-    shadow: 44, salt: '#b7aa80', dark: '#30352e', light: '#79745d',
-    body: 'M-22-3l8-17-4-20 6-13 4-5 1-9 9-5 12 6 1 12-4 6 10 14-3 16 8 15L10-7 2-2-9-9z',
-    shade: 'M-12-52l6-7 2-10 10 1 5 9-4 9-3 10 6 7-5 24-8-7-6 4 4-20-7-8z',
-    limbs: 'M-7-19l-6 16-6 1m26-17 7 16 9 1M-12-46l-9 10 3 9m29-20 10 11-1 7',
-    ink: 'M-4-63l7-4 9 4M-4-58l7 2 11-3m-23 12 13 8 11-5M-10-33l23 4m-11 2-4 17m11-15 4 15m-24-6-4 7',
-    detail: 'M3-61l9 1-2 2-7-1zM-5-34l3 2-3 2-3-2z',
-  },
-  'ash-sentry': {
-    shadow: 47, salt: '#ce9d78', dark: '#392b2b', light: '#88564a',
-    body: 'M-23-3l7-25-5-15 8-14 8-5-1-13 10-5 11 7 2 15 7 11-6 18 12 23-12-4-4 6-10-7-7 8-8-6z',
-    shade: 'M-15-50l11-11 3-12 10-2 5 7-3 11 6 11-9 8 9 30-12-8-9 8 1-20-6-8z',
-    limbs: 'M-9-20l-7 16-8 2m33-17 8 14 8 1m-35-44-11 10 2 11m30-22 11 9 2 10',
-    ink: 'M-4-71l14-1 5 8m-18 9 17-4m-24 9 8 8 17-5M-6-33l13 5m-9 6-5 13m15-16 6 16m-25-9-3 6',
-    detail: 'M4-66l10-1-3 3-7 1zM-1-49l4 3-4 2-3-2z',
-  },
-  'iron-sentinel': {
-    shadow: 62, salt: '#b0a084', dark: '#24282a', light: '#6a6b62',
-    body: 'M-31-4l3-20-7-15 9-16 14-4 2-14 9-5 13 5 4 14 13 3 9 12-6 20 2 20-16 1-8-9-14 5z',
-    shade: 'M-33-41l9-13 13 2 4-17 7-5 10 6 4 14 11 1 9 11-17 4-10 4-23-2z',
-    limbs: 'M-16-22l-5 18-13 1m48-19 9 17 11 1m-54-48-10 11 6 13m44-22 11 7-2 13',
-    ink: 'M-7-66l15-2 6 7m-17 2 14-2m-38 19 13 4 8-10m14 1 9 10 13-3m-50 9 38 2M-14-20l10 6h13m-23-6-4 12m28-13 8 10',
-    detail: 'M-2-63l14-1-3 3-11 1zM-17-35l4 1-3 3zM21-32l3 1-3 3z',
-  },
-};
-
-function prepare(scene, kind, design) {
-  const key = `ink-enemy-${kind}`;
-  if (scene.textures.exists(key)) return key;
-  const texture = scene.textures.createCanvas(key, 104, 100);
-  const ctx = texture.context;
-  ctx.translate(52, 88);
-  ctx.lineCap = ctx.lineJoin = 'round';
-  function stroke(path, color, width) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke(new Path2D(path));
-  }
-  stroke(design.limbs, '#141918', 7);
-  stroke(design.limbs, design.dark, 4);
-  const wash = ctx.createLinearGradient(-22, -70, 20, 0);
-  wash.addColorStop(0, design.light);
-  wash.addColorStop(1, design.dark);
-  ctx.fillStyle = wash;
-  ctx.fill(new Path2D(design.body));
-  ctx.fillStyle = design.light;
-  ctx.globalAlpha = .54;
-  ctx.fill(new Path2D(design.shade));
-  ctx.globalAlpha = 1;
-  stroke(design.body, '#151a19', 2.4);
-  stroke(design.ink, design.salt, .75);
-  ctx.fillStyle = design.salt;
-  ctx.fill(new Path2D(design.detail));
-  texture.refresh();
-  return key;
-}
+import {creatures,fieldSprite,fieldTexture} from './field-creatures.js';
+import { deathDebris, restingCollapse } from './boss-endings.js';
+export const enemyKind = (enemy, index) => enemy.mobType ?? (enemy.heavy ? "iron-sentinel" : index >= 30 ? "ash-sentry" : "sentinel");
 
 export function installEnemyArt(scene, settings) {
   const combat = scene.combat;
   if (!combat?.enemies.length) return;
   const actors = new Map();
   for (const enemy of combat.enemies) {
-    const kind = enemy.mobType ?? (enemy.heavy ? 'iron-sentinel' : scene.index >= 30 ? 'ash-sentry' : 'sentinel');
-    const design = silhouettes[kind];
-    actors.set(enemy, {
-      kind,
-      shadow: design.shadow,
-      sprite: scene.add.image(enemy.x, enemy.y, prepare(scene, kind, design)).setOrigin(.5, .88).setDepth(8.7),
-    });
+    const kind = enemyKind(enemy, scene.index);
+    const design=creatures[kind]??creatures.sentinel, id=creatures[kind]?kind:'sentinel';
+    const key='ink-enemy-'+id;
+    const trail=fieldSprite(scene,id,'ink-creature-cloth-'+id,enemy.x,enemy.y,'back').setDepth(8.68);
+    const sprite=fieldSprite(scene,id,key,enemy.x,enemy.y).setDepth(8.7);
+    const charged=fieldTexture(scene,id,key+'-lit','body',true);
+    actors.set(enemy,{kind:id,shadow:design.shadow,sprite,trail,key,charged,flow:design.flow,pivot:design.pivot});
   }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   combat.drawEnemy = function (enemy) {
-    const { kind, shadow, sprite } = actors.get(enemy);
+    const {kind,shadow,sprite,trail,key,charged,flow,pivot}=actors.get(enemy);
     const { x, y, facing: face } = enemy;
     const ink = this.ink;
     const wind = enemy.state === 'windup';
@@ -108,12 +28,20 @@ export function installEnemyArt(scene, settings) {
     const crawler = kind === 'silt-crawler';
     const lamp = kind === 'drowned-lamplighter';
     const chains = kind === 'chain-keeper';
-    const height = crawler ? 35 : 78;
-    sprite.setPosition(x, y - Math.abs(step) * (crawler ? 1 : 2))
-      .setVisible(enemy.hp > 0).setFlipX(face < 0)
-      .setTint(enemy.flash > 0 ? 0xffe6bd : enemy.stun > 220 ? 0xb7c7bc : 0xffffff)
-      .setScale(crawler && strike ? 1.14 : 1, crawler && wind ? .82 : 1)
-      .setRotation(motion ? face * (wind ? (chains ? -.13 : -.07) : strike ? .11 : recover ? .05 : step * .018) : 0);
+    const height = crawler ? 50 : lamp || kind === "ash-sentry" ? 102 : 95;
+    const roll=motion?face*(wind?(chains?-.13:-.07):strike?.11:recover?.05:step*.018):0;
+    const groundedY=y-Math.abs(step)*(crawler?1:2);
+    const sy=crawler&&wind?.41:.5,sx=crawler&&strike?.57:.5;
+    const poseTex=wind||strike?charged:key;
+    if(sprite.texture.key!==poseTex)sprite.setTexture(poseTex);
+    const tint=enemy.flash>0?0xffe6bd:enemy.stun>220?0xb7c7bc:0xffffff;
+    sprite.setPosition(x,groundedY).setVisible(enemy.hp>0).setFlipX(face<0)
+      .setTint(tint).setScale(sx,sy).setRotation(roll);
+    const lag=motion?face*flow*(wind?-.81:strike?.95:recover?.26:step*.6):0;
+    // Rotate the trailing artwork about its attachment, not around the feet.
+    const [px,py]=pivot,ax=px*face,bx=ax*Math.cos(lag)-py*Math.sin(lag),by=ax*Math.sin(lag)+py*Math.cos(lag);
+    trail.setPosition(x+ax-bx,groundedY+py-by).setVisible(enemy.hp>0).setFlipX(face<0)
+      .setTint(tint).setScale(sx,sy).setRotation(roll+lag);
     if (enemy.hp <= 0) return;
     ink.fillStyle(0x111918, .52).fillEllipse(x, y + 2, shadow, 7);
     if (lamp) {
@@ -159,10 +87,24 @@ export function installEnemyArt(scene, settings) {
       }
     }
   };
-  // The release skips its draw callback for defeated enemies.
-  const hideDefeated = () => {
-    for (const [enemy, actor] of actors) if (enemy.hp <= 0) actor.sprite.setVisible(false);
+  // Native combat intentionally skips dead mob drawing. Keep it visual-only.
+  const remains=scene.add.graphics().setDepth(8.65);
+  const showFalls=(_time,delta=16)=>{
+    if(!scene.playing||scene.paused||scene.resetting)return;
+    const motion=settings.settings.motion&&!reducedMotion.matches;
+    remains.clear();
+    for(const [enemy,actor] of actors){
+      if(enemy.hp>0)continue;
+      actor.fall=(actor.fall??0)+Math.min(delta,40);
+      const p=Math.min(1,actor.fall/680);
+      actor.sprite.setVisible(p<1);actor.trail.setVisible(p<1);
+      if(p===1)continue;
+      restingCollapse(actor.sprite,enemy.x,enemy.y,p,enemy.facing,motion);
+      restingCollapse(actor.trail,enemy.x,enemy.y,p,enemy.facing,motion);
+      deathDebris(remains,enemy.x,enemy.y,p,0xbdab84,motion);
+    }
   };
-  scene.events.on('postupdate', hideDefeated);
-  scene.events.once('shutdown', () => scene.events.off('postupdate', hideDefeated));
+  scene.events.on('postupdate',showFalls);
+  scene.events.once('shutdown',()=>scene.events.off('postupdate',showFalls));
+
 }
